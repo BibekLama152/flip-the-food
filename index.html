@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#14100c">
+<meta name="description" content="Flip the Food — a momo menu you flip through like a book: chicken, buff and veg momo with sesame-tomato achar, plus cold drinks. A concept website by Bibek Lama, Toronto.">
+<meta property="og:title" content="Flip the Food — a momo book you can eat from">
+<meta property="og:description" content="Chicken, buff and veg momo, page by page. A concept menu website by Bibek Lama.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/images/cover-hero.jpg">
+<link rel="icon" type="image/png" href="assets/images/favicon.png">
+<link rel="preload" as="image" href="assets/images/cover-hero.jpg" fetchpriority="high">
+<!-- every page photo fetched early (cover first) so a first-try
+     contents jump never lands on a cold, undecoded picture -->
+<!-- chicken is the first dish page reached, so its photo preloads at full priority; the rest stay low -->
+<link rel="preload" as="image" href="assets/images/chicken-ad.jpg" fetchpriority="high">
+<link rel="preload" as="image" href="assets/images/buff-ad.jpg">
+<link rel="preload" as="image" href="assets/images/veg-ad.jpg">
+<link rel="preload" as="image" href="assets/images/coke-full.jpg">
+<link rel="preload" as="image" href="assets/images/diet-coke-ad.jpg">
+<link rel="preload" as="image" href="assets/images/fanta-ad.jpg">
+<link rel="preload" as="image" href="assets/images/sprite-ad.jpg">
+<link rel="preload" as="image" href="assets/images/water-cold.jpg">
+<link rel="preload" as="image" href="assets/images/water-hot-ad.jpg">
+<link rel="preload" as="image" href="assets/images/story-ad.jpg">
+<title>Flip the Food — a momo book you can eat from</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Karla:wght@400;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<!-- Styles, in cascade order: base (theme) -> desktop (computer
+     spread) -> mobile (phone overrides, loaded last so they win).
+     Each file's header comment explains its drawer.
+     The ?v= stamp on every drawer file below is a cache-buster:
+     phones keep CSS/JS in cache under their URL, so after an edit
+     a phone could keep running the OLD files and the page looked
+     unchanged ("everything same as before", Dec 22). Changing the
+     stamp changes the URL, which forces a fresh download. Bump
+     the stamp on the styles AND the scripts together, every edit. -->
+<link rel="stylesheet" href="assets/css/base.css?v=20261222-16">
+<link rel="stylesheet" href="assets/css/desktop.css?v=20261222-16">
+<link rel="stylesheet" href="assets/css/mobile.css?v=20261222-16">
+</head>
+<body>
+<!-- The book is built by JavaScript (assets/js/): this empty frame
+     is where render() paints the spread, drawers and popup.
+     #live announces page/order changes to screen readers;
+     #toast is the little "added" confirmation. -->
+<main class="book" id="book" aria-label="Flip the Food — book-style momo menu. Drag left or right to turn pages."></main>
+<div class="sr-only" aria-live="polite" id="live"></div>
+<div class="toast" id="toast" aria-hidden="true"></div>
+
+<!-- Scripts, in dependency order (classic scripts, one shared
+     scope — see the header of menu-data.js for the drawer map):
+     data -> page builders -> flip engine -> controls -> wiring. -->
+<script src="assets/js/menu-data.js?v=20261222-16"></script>
+<script src="assets/js/pages.js?v=20261222-16"></script>
+<script src="assets/js/book.js?v=20261222-16"></script>
+<script src="assets/js/controls.js?v=20261222-16"></script>
+<script src="assets/js/app.js?v=20261222-16"></script>
+</body>
+</html>

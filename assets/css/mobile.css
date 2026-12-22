@@ -1,0 +1,392 @@
+/* ============================================================
+   Flip the Food — mobile.css  (drawer 3 of 3 stylesheets)
+
+   Every narrow- or short-screen adjustment, in one drawer.
+   Loaded LAST, so these rules override desktop.css wherever
+   they apply — that override order is the whole responsive
+   system: same pages, same photos, only size and layout
+   change with the screen. The computer spread is never
+   touched by anything in this file.
+
+   Breakpoints, top to bottom:
+     820px / 560px  welcome card steps down as the spread narrows
+     short screens  welcome card compacts instead of clipping
+     820px / 560px  page type steps down with spread width
+     640px          PHONE: one full-width leaf, hinged at the
+                    left edge, cover picture and title only
+                    (matches phoneMQ in menu-data.js — change
+                    both together)
+     640px + short  small phones tighten further
+     380px          narrowest phones
+   ============================================================ */
+
+@media (max-width:820px){
+  .welcome{padding:20px 20px 20px 16px}
+  .welcome-card{padding:28px 24px 22px}
+  .welcome-title{font-size:32px}
+  .welcome-title .np{font-size:17px}
+  .welcome-intro{font-size:14px}
+  .welcome-steps{gap:11px;margin-top:14px}
+  .welcome-steps li{font-size:13.5px}
+  .welcome-enjoy{font-size:14.5px;margin-top:16px;padding-top:13px}
+}
+@media (max-width:560px){
+  .welcome{padding:12px 9px 12px 11px}
+  .welcome-card{padding:19px 14px 16px;transform:rotate(-.7deg)}
+  .welcome-kicker{font-size:12px;margin-bottom:5px}
+  .welcome-kicker::before{width:10px;height:10px;margin-right:6px}
+  .welcome-title{font-size:23px}
+  .welcome-title .np{font-size:13px}
+  .welcome-intro{font-size:12px;line-height:1.42;margin-top:7px}
+  .welcome-steps{gap:8px;margin-top:11px}
+  .welcome-steps li{gap:8px;font-size:11.5px;line-height:1.38}
+  .welcome-steps .n{flex-basis:20px;width:20px;height:20px;line-height:18px;font-size:11px}
+  .welcome-enjoy{font-size:12.5px;margin-top:12px;padding-top:10px}
+  .welcome-begin{font-size:11.5px;margin-top:7px}
+}
+/* short screens: the card compacts instead of clipping */
+@media (max-height:640px){
+  .welcome{padding-top:14px;padding-bottom:14px}
+  .welcome-card{padding-top:24px;padding-bottom:18px}
+  .welcome-steps{gap:9px}
+  .welcome-enjoy{margin-top:13px;padding-top:11px}
+}
+
+/* Two pages share the screen, so page typography steps down with
+   spread width instead of shrinking the whole page unreadably.
+   Desktop spread: full-size pages. Phone spread: compact but
+   readable pages, content scrolls inside the page if it must. */
+@media (max-width:820px){
+  .inner{padding:20px 16px 38px}
+  h2{font-size:25px}
+  .art{flex-basis:38%}
+  .summary{font-size:15px}
+  .toc-row{font-size:15px}
+  .cover-photo img{object-position:68% 50%}
+  .cover-title h1{font-size:clamp(29px,7.7vw,41px)}
+}
+@media (max-width:560px){
+  /* the full-bleed book (no margins, square corners) is set once
+     in the phone block below — max-width:640px already covers
+     this width, so it is not repeated here */
+  .inner{padding:15px 12px 32px}
+  .page.left .inner:not(.inside),.clone-page.left .inner:not(.inside){padding-left:38px}
+  .page.right .inner:not(.cover),.clone-page.right .inner:not(.cover){padding-right:38px}
+  .inner.cover{padding:0}
+  .inner.inside{padding:14px}
+  .inside-title{font-size:32px}
+  .inside-sub{font-size:13px}
+  .eyebrow{font-size:12.5px}
+  h2{font-size:20px;line-height:1.15}
+  h2 .np{font-size:13px}
+  .rule{margin:7px 0 10px}
+  .art{flex-basis:29%;min-height:118px;border-width:3px;border-radius:11px}
+  .inner.item-veg .art{flex-basis:26%;min-height:84px}
+  .inner.item-veg .badge-chip{padding:3px 6px}
+  .badges{gap:4px;margin-top:9px}
+  .badge-chip{font-size:10px;padding:3px 7px}
+  .summary{font-size:13.5px;line-height:1.48;margin-top:8px}
+  .meta{font-size:11.5px}
+  .choice button{min-height:40px;font-size:13.5px}
+  .buy-row{flex-direction:column;align-items:stretch;gap:8px;padding-top:12px}
+  .price{font-size:21px}
+  .price small{white-space:nowrap}
+  .add{white-space:nowrap;padding:11px 14px;font-size:14.5px;min-height:44px}
+  .in-order{text-align:left;font-size:12px}
+  .buy-row.turned-row{min-height:0}
+  .turned-note{text-align:left;max-width:none;font-size:12px}
+  .turned-note .flip-back{display:inline;font-size:11.5px;margin-left:5px}
+  .inner.turned .price{font-size:19px}
+  .choice.quiet-choice span{min-height:40px;font-size:13.5px}
+  .toast{font-size:13.5px;padding:10px 16px}
+  .toc-sec{font-size:14px;margin-top:11px}
+  .toc-row{font-size:13px;min-height:35px;padding:6px 1px;gap:5px}
+  .toc-row .np{display:none}
+  .toc-row .pr{font-size:12.5px}
+  .toc-note{font-size:12.5px}
+  .prose p{font-size:13.5px;line-height:1.58}
+  .prose p:first-of-type::first-letter{font-size:32px}
+  /* story text tightens a touch on the narrow page so the
+     photo keeps a decent height without any scrolling */
+  .inner.story-page .prose p{font-size:13px;line-height:1.5;margin-top:9px}
+  .inner.story-page .story-photo{margin-top:12px;min-height:0}
+  .inner.story-page .story-photo img{min-height:0}
+  .footer-note{font-size:11.5px}
+  .cover-title{padding:0 13px 30px}
+  .cover-title h1{font-size:26px}
+  .cover-kicker{font-size:10.5px;letter-spacing:.06em;white-space:nowrap}
+  .cover-kicker::before,.cover-kicker::after{display:none}
+  .cover-sub{font-size:13.5px}
+  /* phone cover is a tall sliver of the photo: bias further
+     right so the achar bowl and right-hand momo stay in frame */
+  .cover-photo img{object-position:72% 50%}
+  .cover-credit{font-size:11.5px;top:14px;padding:0 8px}
+  .pageno{bottom:7px;width:23px;height:23px;line-height:21px;font-size:11.5px}
+  /* tab size/position live in the phone block below, which
+     covers this width too and loads after this one */
+  .drawer{width:min(84%,340px);padding:20px 16px 18px 42px;transform-origin:16px 75px}
+  .order-drawer{width:min(88%,360px);padding:20px 42px 18px 15px;transform-origin:calc(100% - 16px) 75px}
+  .drawer h2,.order-drawer h2{font-size:21px}
+  .pop-head{padding:14px 14px 10px}
+  .pop-scroll{padding:2px 14px 16px}
+  .popcard h2{font-size:21px}
+}
+/* ---------- phone: one live page, full width ----------
+   Below 640px the two-page spread would squeeze each page to a
+   sliver, so the book becomes a single leaf: the current page
+   fills the screen, hinged at the left edge, and flipping folds
+   it away to the left (its quiet back showing as it goes) to
+   reveal the next page underneath — the same sheet, bend and
+   shadows, with the seam moved to the edge (see buildCurl).
+   The previous page never shares the screen; flip back and it
+   folds in from the left, live again. Wide screens never see
+   any of this: every rule here is inside the phone query. */
+@media (max-width:640px){
+  body{padding:0 0 max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  .book{width:100%;height:calc(100dvh - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    min-height:0;border-radius:0;overflow:hidden;
+    /* the turning leaf's perspective lives on the book from
+       the start, so the live page is already a 3D layer at
+       rest — promoting it at touch-down repainted the screen */
+    perspective:2200px;perspective-origin:50% 50%;
+    /* cream behind everything: if a strip gap or a dropped
+       raster tile ever shows through mid-flip, it shows paper,
+       never the black table — that black showing through was
+       the damaged-display streaking. The cover page paints its
+       own dark photo over this, so rest looks unchanged. */
+    background:var(--paper)}
+  /* The browser must never steal a horizontal swipe to scroll:
+     every page but Contents fits whole (below), so the book
+     takes all touches itself and the drag tracks the finger
+     1:1 in both directions. The genuinely scrollable surfaces
+     — Contents page, both drawers, the detail popup — keep
+     native vertical scrolling, children included (touch-action
+     intersects up the ancestor chain, so rows/buttons inside
+     them need pan-y too). */
+  .book,.book *{touch-action:none}
+  .book .inner.contents-page,.book .inner.contents-page *,
+  .book .drawer,.book .drawer *,
+  .book .order-drawer,.book .order-drawer *,
+  .book .popcard,.book .popcard *{touch-action:pan-y}
+  .book.open::after{display:none} /* no centre seam on a single leaf */
+  /* Phone page paint is deliberately simple: one soft gradient,
+     no paper-grain hairlines. The grain's 1px repeating lines
+     alias into flashing black streaks when strips rotate and
+     cost a full-screen raster per clone; the turning sheet
+     (clone-page/seg-face below) gets the same plain paint, so
+     sheet and resting page still match at both flat ends. */
+  .page.right{background:linear-gradient(90deg,#e8d3a2 0,#fdf3da 6%,var(--paper) 14%,#f9eeda 100%)}
+  .page.left{background:linear-gradient(270deg,#e8d3a2 0,#fdf3da 6%,var(--paper) 14%,#f9eeda 100%)}
+  .page.left:has(.inner.turned){background:linear-gradient(270deg,#dec493 0,#efdcb2 6%,#ecd9ae 14%,#ecd9ae 100%)}
+  .clone-page.right{background:linear-gradient(90deg,#e8d3a2 0,#fdf3da 6%,var(--paper) 14%,#f9eeda 100%)}
+  .clone-page.left{background:linear-gradient(270deg,#e8d3a2 0,#fdf3da 6%,var(--paper) 14%,#f9eeda 100%)}
+  .clone-page.left:has(.inner.turned){background:linear-gradient(270deg,#dec493 0,#efdcb2 6%,#ecd9ae 14%,#ecd9ae 100%)}
+  .seg-face{background:var(--paper)}
+  /* THE PHONE STAGE (book.js render): every layer a flip
+     needs is mounted and painted at rest, and a drag only
+     writes transforms on them. Forward, the live page itself
+     rotates on the left hinge over the next page underneath;
+     back, the previous page — folded edge-on at the hinge —
+     rotates in over the live page, which is never touched.
+     No clone is swapped in at touch-down: that swap, however
+     pixel-identical, made the phone repaint once — the blink
+     at the exact touch moment. will-change promotes the two
+     leaves at render, while the book sits still, so the
+     first drag frame is a pure compositor transform. */
+  .page.phone-under{z-index:1}
+  .page.phone-live,.page.phone-prev{transform-origin:0 50%;
+    will-change:transform;background-color:var(--paper);
+    backface-visibility:hidden;-webkit-backface-visibility:hidden}
+  .page.phone-live{z-index:3;transform:rotateY(0deg)}
+  .page.phone-prev{z-index:5;transform:rotateY(-90deg);
+    pointer-events:none}
+  /* the folded previous page's steam stays off (it was never
+     on screen); the landed page's steam fades in as before */
+  .page.phone-prev .steam{display:none}
+  /* leaf shade: a gradient child of each stage page, parked
+     off its left edge and clipped by the page; the flip
+     slides it in from the hinge by transform only */
+  .phone-shade{position:absolute;inset:0;z-index:8;
+    pointer-events:none;transform:translateX(-100%);
+    will-change:transform;
+    background:linear-gradient(90deg,rgba(45,25,5,.30),
+      rgba(45,25,5,.10) 42%,rgba(45,25,5,0) 72%)}
+  /* cast shadows: fixed bands, parked out of sight — the
+     under one behind the live page at the right edge, the
+     over one off the left edge. During a flip only the
+     slice the leaf does not cover shows, so the shadow
+     grows and shrinks with the geometry, no opacity writes */
+  .phone-cast{position:absolute;top:-4%;bottom:-4%;left:0;
+    width:90px;pointer-events:none;will-change:transform;
+    background:linear-gradient(90deg,rgba(45,25,5,.34),
+      rgba(45,25,5,.10) 55%,rgba(45,25,5,0))}
+  .phone-cast-under{z-index:2;transform:translateX(calc(100vw - 90px))}
+  .phone-cast-over{z-index:4;transform:translateX(-90px)}
+  /* no press movement on page controls: a touch that starts
+     a flip must change nothing on screen before the finger
+     has clearly moved (the Add button and tabs used to dip
+     under the finger at touch-down) */
+  .tab{transition:none;will-change:transform}
+  .tab:active,.add:active{transform:none}
+  .add:not(.has-qty):active{box-shadow:0 3px 0 var(--chilli-dark)}
+  .add.has-qty:active{box-shadow:0 3px 0 #0f4423}
+  .toc-row:hover{background:none}
+  .toc-row:focus-visible{background:rgba(201,126,16,.15)}
+  /* cover/inside clones keep their own dark/paper paint —
+     the plain gradients above must not wash the cover cream */
+  .clone-page.is-cover{background:#171009}
+  .clone-page.is-inside{background:linear-gradient(270deg,#dec08a 0,#f6e3ba 8%,var(--paper) 20%,var(--paper) 100%)}
+  /* Stage pages paint exactly like the live page — same
+     gradients above, seam shading, photo shadow and
+     vignette — because they ARE pages, mounted at rest:
+     the previous page unfolding in and the next page being
+     uncovered must match what landing render() paints. */
+  /* No woven binding strip on a phone page: the checkered
+     band down the right edge read as a stray border line
+     against the screen edge, so the leaf ends clean. This
+     also drops that repeating-gradient raster from the
+     turning leaf — paint the phone GPU no longer has to
+     keep up with mid-flip.
+     The cover's cream frame is re-enabled just below; the
+     computer spread keeps its binding untouched. */
+  .page::after,.clone-page::after{display:none}
+  /* full-bleed leaf: the spread's outer drop shadows fall
+     off-screen anyway, so normal pages skip that raster;
+     cover/inside keep their inset edge shading */
+  .page.right:not(.is-cover),.page.left:not(.is-inside){box-shadow:none}
+  /* (photo vignette in the clone: kept, see exact-paint
+     note above) */
+  /* side tabs are pre-mounted on every phone page; outside
+     the menu (cover, contents, Our Story, Visit Us) they park
+     off the side by transform (inert, so untappable and out
+     of the tab order), the flip into the menu slides them in
+     and the flip into Our Story slides them back out to stay
+     parked — no class change at touch-down, and their first
+     paint happened at render. 135% is the same travel
+     slideTabs uses mid-flip: past the clip lane's edge with
+     badge and shadow fully hidden, not peeking. */
+  .tab.pending{pointer-events:none}
+  .tab.dots.pending{transform:translateX(-135%)}
+  .tab.basket.pending{transform:translateX(135%)}
+  .page,.page.right,.page.left{width:100%;left:0;border-radius:0}
+  .page.right,.page.left,.page.right.is-cover,.page.left.is-inside,
+  .book-shadow.left,.book-shadow.right,.book-shadow.cover{border-radius:0}
+  .seg.last .seg-face,.seg.last .seg-back{border-radius:0}
+  .page.right.is-cover::after,.clone-page.is-cover::after{display:block;border-radius:0;border-width:2.5px}
+  .pop,.scrim{border-radius:0}
+  /* the computer sheet's shadows never appear on a phone
+     (the stage has its own .phone-cast bands above); the
+     seam-side diffuse shadows and valley shading go too:
+     the hinge is the screen edge, there is no valley */
+  .turn-shadow{display:none}
+  .under-shadow,.seam-shadow{display:none}
+  .seam-line{display:none}
+  .book-shadow,.book-shadow.right,.book-shadow.left{width:100%;left:0}
+  .book-shadow.page-left{display:none}
+  .welcome{display:none} /* phone welcome lives on the cover leaf */
+  /* generous side margins: the ⋮ and basket tabs sit in them,
+     over the page edge, never over words or the photo's subject.
+     Vertical padding and type scale with screen height (dvh),
+     so a short phone tightens everything a little instead of
+     pushing the price off the bottom. */
+  .book .page .inner,.book .clone-page .inner{
+    padding:clamp(16px,3dvh,24px) 42px clamp(34px,5dvh,42px);
+    /* no page scrolls on a phone except Contents (next rule):
+       Chicken/Buff used to scroll a few pixels — badges wrapping
+       to a second row plus a 150px photo minimum overflowed
+       shorter screens. Now the photo shrinks first (below) and
+       the page always fits whole, price and Add included. */
+    overflow:hidden}
+  .book .page .inner.contents-page,.book .clone-page .inner.contents-page{overflow-y:auto}
+  .book .page .inner.cover,.book .clone-page .inner.cover{padding:0}
+  .book .page .inner.inside,.book .clone-page .inner.inside{padding:18px}
+  .inside-title{font-size:38px}
+  .eyebrow{font-size:14px}
+  h2{font-size:clamp(24px,3.4dvh,28px);line-height:1.14}
+  h2 .np{font-size:17px}
+  .rule{margin:8px 0 12px}
+  /* the photo is the flexible part: it grows to fill a tall
+     phone and gives height back on a short one, down to a
+     small floor, before anything else has to move */
+  .art{flex:1 1 36%;min-height:88px;border-width:4px;border-radius:13px}
+  .inner.item-veg .art{flex:1 1 34%;min-height:80px}
+  /* tighter chips: Chicken/Buff/Diet Coke badges now fit one
+     row even at 360px wide instead of wrapping to a second
+     row of height (Veg's four still wrap — its photo is the
+     smallest and gives the height back) */
+  .badges{gap:5px;margin-top:10px}
+  .badge-chip{font-size:11px;padding:4px 7px;white-space:nowrap}
+  .summary{font-size:clamp(13.5px,2dvh,15.5px);line-height:1.5;margin-top:9px}
+  .meta{font-size:13px;margin-top:6px}
+  .choice{margin-top:10px}
+  .choice button{min-height:44px;font-size:15px}
+  .choice.quiet-choice span{min-height:44px;font-size:15px}
+  .buy-row{flex-direction:row;align-items:center;gap:14px;padding-top:12px}
+  .in-order{min-height:0;margin-top:4px}
+  .price{font-size:27px}
+  .add{padding:13px 20px;font-size:15.5px;min-height:50px;white-space:nowrap}
+  .in-order{text-align:right;font-size:12.5px}
+  .inner.turned .price{font-size:23px}
+  .turned-note{text-align:right;max-width:58%;font-size:13px}
+  .turned-note .flip-back{display:block;font-size:12px;margin-left:0}
+  .toc-sec{font-size:16px;margin-top:15px}
+  .toc-row{font-size:15.5px;min-height:44px;padding:8px 2px;gap:8px}
+  .toc-row .np{display:none}
+  .toc-row .pr{font-size:14px}
+  .toc-note{font-size:13.5px}
+  .prose p{font-size:clamp(14px,2.05dvh,15.5px);line-height:1.58;margin-top:10px}
+  .inner.story-page .prose p{font-size:clamp(13.5px,2dvh,15px);line-height:1.54;margin-top:10px}
+  .inner.story-page .story-photo{margin-top:12px}
+  .footer-note{font-size:13px;padding-top:16px}
+  /* no floating page pill: the plain printed page-number
+     circle at the bottom centre (desktop.css .pageno) is the
+     only indicator, same as the computer spread. The page's
+     bottom padding is its reserved lane. */
+  /* raised tabs, same height as the computer spread: the
+     clip lane sits at 69px and the tab 7px inside it, so
+     the tab itself rests at 76px (desktop.css .tab-clip) */
+  .tab-clip{top:69px;height:74px}
+  .tab{width:38px;height:56px}
+  .tab.dots{font-size:19px}
+  .drawer{width:min(86%,340px);padding:22px 18px 20px 48px;transform-origin:19px 104px}
+  .order-drawer{width:min(90%,360px);padding:22px 48px 20px 18px;transform-origin:calc(100% - 19px) 104px}
+  .drawer h2,.order-drawer h2{font-size:24px}
+  .drawer .toc-row{font-size:15px}
+  .order-drawer .qty button{width:34px;height:34px}
+  .order-drawer .note-row{font-size:19px}
+  /* popup card smaller than the screen, like the box Bibek
+     drew: page visible in the margins all round, photo kept
+     at its old size (bigger share of the card, diagramHTML),
+     title + photo fixed in .pop-head, info scrolling under */
+  .popcard{width:min(82%,360px);max-height:84%;padding:0}
+  .pop-head{padding:16px 16px 12px}
+  .pop-scroll{padding:2px 16px 18px}
+  .popcard h2{font-size:24px}
+  .diag-label{font-size:11px}
+  .toast{white-space:normal;text-align:center;max-width:calc(100vw - 24px);font-size:14.5px}
+  /* cover leaf: the picture and title only, full height —
+     no welcome instructions stacked underneath (that panel
+     made the cover feel full and clustered; the welcome card
+     stays on the computer table). Title sits clear of the
+     bottom edge. */
+  .cover-photo{flex:1 1 auto;min-height:0}
+  .cover-photo img{object-position:58% 50%}
+  .cover-title{padding:0 24px 44px}
+  .cover-title h1{font-size:42px}
+  .cover-kicker{font-size:12px;letter-spacing:.1em;white-space:nowrap}
+  .cover-kicker::before,.cover-kicker::after{display:inline-block}
+  .cover-sub{font-size:16px}
+  .cover-credit{font-size:13px;top:18px;padding:0}
+}
+@media (max-width:640px) and (max-height:700px){
+  .book .page .inner,.book .clone-page .inner{padding-top:18px;padding-bottom:36px}
+  .book .page .inner.cover,.book .clone-page .inner.cover{padding:0}
+  .art{min-height:72px}
+  .cover-title h1{font-size:36px}
+}
+@media (max-width:380px){
+  .book .page .inner,.book .clone-page .inner{padding-left:42px;padding-right:42px}
+  .book .page .inner.cover,.book .clone-page .inner.cover{padding:0}
+  h2{font-size:26px}
+  .add{padding:12px 16px}
+}

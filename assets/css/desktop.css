@@ -1,0 +1,715 @@
+/* ============================================================
+   Flip the Food — desktop.css  (drawer 2 of 3 stylesheets)
+
+   The COMPUTER layout: the open two-page spread, cover and
+   welcome card, every menu page, the contents/order drawers
+   and the detail popup — as designed for a wide screen.
+   These are also the default styles; mobile.css (loaded
+   after this file) overrides them on narrow screens, so
+   nothing here needs a media query of its own.
+
+   Sections, top to bottom:
+     the book & turning sheet · side tabs · cover · welcome
+     card · headings/contents · product page · drinks ·
+     turned (left) page · toast · drawers · detail popup ·
+     story/visit · order note
+   ============================================================ */
+
+/* ---------- the book: an open spread, seam in the middle ----------
+   Every paper is connected at the centre seam, full height, and
+   stays put there. The closed cover is a single page on the right
+   of the seam; opening it folds it fully to the left at full page
+   width, revealing the spread: turned page on the left, current
+   page on the right. The spine never moves, so nothing shifts,
+   shrinks or sinks. No lump, no squeezed strip, ever. */
+.book{
+  position:relative;width:min(1040px,100%);height:min(880px,calc(100dvh - 28px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));
+  min-height:560px;touch-action:pan-y;user-select:none;-webkit-user-select:none;
+  -webkit-touch-callout:none;overscroll-behavior:none;border-radius:16px;
+  background:transparent;
+}
+@media (min-width:561px){
+  /* keep page proportions book-like on medium screens */
+  .book{height:min(880px,calc(100dvh - 28px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))),94vw)}
+}
+/* the seam itself: a soft valley line down the middle of the spread */
+.book.open::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;
+  z-index:4;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(55,32,8,.55) 50%,transparent)}
+/* during a turn the curl's own seam line (same paint, opacity driven
+   continuously by progress) stands in for this one, so the line
+   never pops in or out at the start or landing of a turn */
+.book.turning::after{opacity:0}
+.book *{touch-action:pan-y}
+.page img{pointer-events:none;-webkit-user-drag:none}
+/* under-pages keep their already-painted DOM (and photo) through a
+   turn instead of being rebuilt blank; they are not clickable
+   while the sheet is moving */
+.book.turning .page{pointer-events:none}
+/* never flash alt text in a photo frame while a bitmap decodes */
+.art img,.cover-photo img,.story-photo img{color:transparent}
+/* Two full-width pages either side of the seam. The right page is
+   the current page (or the closed cover); the left page is the
+   previous page resting where it landed. Both run the book's full
+   height, tops and bottoms aligned. */
+.page{
+  position:absolute;top:0;bottom:0;width:50%;z-index:3;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.page.right{left:50%;border-radius:2px 14px 14px 2px;
+  background:var(--paper-tex),linear-gradient(90deg,#e0c48d 0,#fdf3da 5.5%,var(--paper) 12%,#f9eeda 100%);
+  box-shadow:10px 12px 30px rgba(0,0,0,.5),7px 0 14px rgba(40,22,5,.28);
+}
+.page.left{left:0;border-radius:14px 2px 2px 14px;
+  background:var(--paper-tex),linear-gradient(270deg,#e0c48d 0,#fdf3da 5.5%,var(--paper) 12%,#f9eeda 100%);
+  box-shadow:-10px 12px 30px rgba(0,0,0,.5),-7px 0 14px rgba(40,22,5,.28);
+}
+.page.right.is-cover{background:#171009;
+  border-radius:5px 14px 14px 5px;
+  box-shadow:inset -7px 0 0 var(--chilli-dark),inset -12px 0 16px rgba(0,0,0,.45),
+    inset 5px 0 0 #3a2410,inset 9px 0 14px rgba(0,0,0,.4),
+    0 18px 44px rgba(0,0,0,.6),0 3px 10px rgba(0,0,0,.45)}
+.page.left.is-inside{background:var(--paper-tex),linear-gradient(270deg,#dec08a 0,#f6e3ba 8%,var(--paper) 20%,var(--paper) 100%);
+  border-radius:14px 5px 5px 14px;
+  box-shadow:inset 7px 0 0 rgba(87,31,17,.35),-10px 12px 30px rgba(0,0,0,.5)}
+.page::before{ /* seam shading where the page meets the spine */
+  content:"";position:absolute;top:0;bottom:0;width:26px;z-index:5;pointer-events:none;
+}
+.page.right::before{left:0;
+  background:linear-gradient(90deg,rgba(55,32,8,.38),rgba(90,60,20,.14) 42%,rgba(255,250,235,.14) 72%,transparent)}
+.page.left::before{right:0;
+  background:linear-gradient(270deg,rgba(55,32,8,.38),rgba(90,60,20,.14) 42%,rgba(255,250,235,.14) 72%,transparent)}
+.page.is-cover::before,.page.is-inside::before{display:none}
+/* woven bamboo binding along the outer edge of each page —
+   mirrored on the turning sheet's clones so a flip never pops */
+.page::after,.clone-page::after{content:"";position:absolute;top:0;bottom:0;width:9px;z-index:6;
+  pointer-events:none;background:var(--weave),var(--bamboo);opacity:.5}
+.page.right::after,.clone-page.right::after{right:0}
+.page.left::after,.clone-page.left::after{left:0}
+.page.is-inside::after,.clone-page.is-inside::after{display:none}
+/* small cream-white frame on the cover itself, so the dark book
+   reads against the dark table. It is painted on the cover sheet
+   (static page and turning clone alike), never on the book: each
+   turning strip clips its clone, so the top/bottom lines run
+   continuous across the bend and the side lines appear only at
+   the true edges — the frame flips with the cover, no stray
+   strip is left behind at the seam or the outer edge. */
+.page.right.is-cover::after,.clone-page.is-cover::after{
+  content:"";position:absolute;inset:0;width:auto;z-index:7;pointer-events:none;
+  border:3px solid rgba(255,248,234,.94);border-radius:5px 14px 14px 5px;
+  box-shadow:inset 0 0 0 1px rgba(224,170,62,.45);background:none;opacity:1}
+.page.base{z-index:2}
+/* Neighbouring pages pre-mounted behind the spread, already laid
+   out and painted at their exact size and position, so the page a
+   turn reveals shows its photo the moment the sheet uncovers it.
+   A revealed page built fresh at turn start paints its text at
+   once but its photo stays blank until the flip settles — the
+   raster work loses to the turning sheet. Peeks sit fully covered
+   by the opaque spread pages, inert and unclickable, animations
+   off; buildCurl promotes the matching peek to the under-page. */
+.page.peek{z-index:1;pointer-events:none}
+.page.peek .art{animation:none!important}
+/* steam is five blurred layers; in a peek (fully covered) or
+   under a turning sheet it is invisible anyway, so it is not
+   painted at all there — those layers were part of the first
+   dish flip's paint load. It returns on the landed page. */
+.page.peek .steam,.book.turning .steam{display:none}
+/* Turning sheet, connected at the middle seam: fine hinged strips
+   anchored along the seam, bending in one continuous curve that
+   travels with the finger. It folds fully over to the left at full
+   page width and full height, back and rolling shadow visible above
+   the pages underneath, and lands exactly as the left page.
+   No perspective: perspective magnifies the lifted sheet, so its
+   top and bottom overshoot the book and clip — the sinking look.
+   Orthographic projection keeps every point of the sheet at its
+   true height; the seam edge, top corner and bottom corner never
+   move. Bend, shading and shadow carry the paper feel. */
+.curl{position:absolute;inset:0;z-index:6;pointer-events:none}
+.curl *{animation:none!important}
+.book.turning .art{animation:none!important}
+.book.turning .art{transform:none!important;transition:none}
+.sheet{position:absolute;inset:0;transform-style:preserve-3d}
+.curl .steam{display:none}
+/* Every shadow layer is a continuous function of turn progress:
+   fixed geometry, opacity/position only, zero at both flat ends.
+   Nothing flips sides, rescales its gradient, or appears mid-turn —
+   that flipping/rescaling was the damaged-light-bulb flicker. */
+/* cast shadow under the free edge: one symmetric soft band centred
+   on the edge, sliding with it across the seam, never teleporting
+   from one side of the edge to the other */
+.turn-shadow{position:absolute;top:-4%;bottom:-4%;left:0;width:150px;pointer-events:none;
+  opacity:0;will-change:transform,opacity;
+  background:linear-gradient(90deg,rgba(45,25,5,0),rgba(45,25,5,.10) 22%,rgba(45,25,5,.34) 50%,rgba(45,25,5,.10) 78%,rgba(45,25,5,0));
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 8%,#000 92%,transparent)}
+/* diffuse shadow the lifted sheet throws toward the seam on both
+   pages: fixed gradients, opacity follows the lift only */
+.under-shadow{position:absolute;top:0;bottom:0;width:50%;pointer-events:none;opacity:0;
+  will-change:opacity}
+.under-shadow.right{left:50%;
+  background:linear-gradient(90deg,rgba(45,25,5,.34),rgba(45,25,5,.14) 34%,rgba(45,25,5,0) 72%)}
+.under-shadow.left{left:0;
+  background:linear-gradient(270deg,rgba(45,25,5,.34),rgba(45,25,5,.14) 34%,rgba(45,25,5,0) 72%)}
+/* valley shading centred on the seam, fading in with the lift and
+   back to exactly nothing at both flat ends */
+.seam-shadow{position:absolute;left:calc(50% - 42px);top:0;bottom:0;width:84px;pointer-events:none;
+  opacity:0;will-change:opacity;
+  background:linear-gradient(90deg,rgba(45,25,5,0),rgba(45,25,5,.28) 50%,rgba(45,25,5,0))}
+/* the seam line itself, painted exactly like the static spread's,
+   its opacity driven by progress so opening/closing the cover
+   grows/shrinks it instead of popping it */
+.seam-line{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;
+  pointer-events:none;opacity:0;will-change:opacity;
+  background:linear-gradient(90deg,transparent,rgba(55,32,8,.55) 50%,transparent)}
+/* outer book shadow while the cover turns: the contents page under
+   the sheet would otherwise swap the cover's big soft shadow for a
+   page shadow in one frame. These layers crossfade cover shadow ->
+   spread shadows continuously, matching the static book exactly at
+   both ends. Only used for the cover turn; normal turns keep the
+   under-pages' own shadows, which already match before and after. */
+.book-shadow{position:absolute;top:0;bottom:0;width:50%;z-index:1;pointer-events:none;
+  opacity:0;will-change:opacity}
+.book-shadow.right{left:50%;border-radius:2px 14px 14px 2px}
+.book-shadow.left{left:0;border-radius:14px 2px 2px 14px}
+.book-shadow.cover{border-radius:5px 14px 14px 5px;
+  box-shadow:0 18px 44px rgba(0,0,0,.6),0 3px 10px rgba(0,0,0,.45)}
+.book-shadow.page-right{box-shadow:10px 12px 30px rgba(0,0,0,.5),7px 0 14px rgba(40,22,5,.28)}
+.book-shadow.page-left{box-shadow:-10px 12px 30px rgba(0,0,0,.5),-7px 0 14px rgba(40,22,5,.28)}
+.book.cover-turn .page.base{box-shadow:none}
+.seg{position:absolute;top:0;bottom:0;transform-origin:0 50%;
+  transform-style:preserve-3d;will-change:transform}
+.seg-face{position:absolute;inset:0;overflow:hidden;background:var(--paper-tex),var(--paper);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  /* front and back sit a hair apart, never coplanar, so the two
+     faces cannot z-fight and shimmer as a strip crosses edge-on */
+  transform:translateZ(.08px)}
+.seg-back{transform:rotateY(180deg) translateZ(.08px)}
+.seg.last .seg-face{border-radius:0 14px 14px 0}
+/* the back's free edge lands as the left page's rounded outer edge */
+.seg.last .seg-back{border-radius:14px 0 0 14px}
+/* during a turn the tabs slide with the sheet (slideTabs in
+   book.js writes their transform every frame), so their rest
+   transition must not lag behind it, and they take no taps */
+.book.turning .tab{pointer-events:none;transition:none}
+.clone-page{position:absolute;top:0;bottom:0;overflow:hidden;display:flex;flex-direction:column;
+  contain:layout paint style}
+/* idle flip-warm stage (book.js scheduleFlipWarm, phone only):
+   next sheet's clones laid out hidden so first-time layout,
+   shaping and photo scaling happen before the flip, not in it */
+.warm-stage{position:absolute;inset:0;visibility:hidden;pointer-events:none;
+  overflow:hidden;z-index:0}
+.warm-stage *{animation:none!important}
+.clone-page.right{background:var(--paper-tex),linear-gradient(90deg,#e0c48d 0,#fdf3da 5.5%,var(--paper) 12%,#f9eeda 100%)}
+.clone-page.left{background:var(--paper-tex),linear-gradient(270deg,#e0c48d 0,#fdf3da 5.5%,var(--paper) 12%,#f9eeda 100%)}
+.clone-page::before{content:"";position:absolute;top:0;bottom:0;width:26px;z-index:5;pointer-events:none}
+.clone-page.right::before{left:0;
+  background:linear-gradient(90deg,rgba(55,32,8,.38),rgba(90,60,20,.14) 42%,rgba(255,250,235,.14) 72%,transparent)}
+.clone-page.left::before{right:0;
+  background:linear-gradient(270deg,rgba(55,32,8,.38),rgba(90,60,20,.14) 42%,rgba(255,250,235,.14) 72%,transparent)}
+.clone-page.is-cover{background:#171009;
+  /* same inset edge shading as the static cover, so the sheet at
+     rest matches the closed cover pixel for pixel */
+  box-shadow:inset -7px 0 0 var(--chilli-dark),inset -12px 0 16px rgba(0,0,0,.45),
+    inset 5px 0 0 #3a2410,inset 9px 0 14px rgba(0,0,0,.4)}
+.clone-page.is-inside{background:var(--paper-tex),linear-gradient(270deg,#dec08a 0,#f6e3ba 8%,var(--paper) 20%,var(--paper) 100%);
+  box-shadow:inset 7px 0 0 rgba(87,31,17,.35)}
+.clone-page.is-cover::before,.clone-page.is-inside::before{display:none}
+/* the clone's ::after is the same cream cover frame as the static
+   cover (see .page.right.is-cover::after above) */
+/* rolling light across the bend is painted per strip from its angle:
+   a highlight where the paper catches the light, deepening shadow as
+   it turns edge-on, the back lit softly as it comes over the top */
+.seg-shade{position:absolute;inset:0;z-index:7;pointer-events:none;opacity:0}
+/* strips overlap their neighbour by 2px at the hinge (see
+   buildCurl in book.js); keep the shade out of those columns
+   so they are never double-shaded (a dark hairline that
+   shimmered as the bend moved) */
+.seg-face:not(.seg-back) .seg-shade{right:2px}
+.seg-back .seg-shade{left:2px}
+.seg-shade.dark{background:#2d1905}
+.seg-shade.light{background:#fffaf0}
+.page.left .inner:not(.inside),.clone-page.left .inner:not(.inside){padding-left:46px}
+.page.right .inner:not(.cover),.clone-page.right .inner:not(.cover){padding-right:46px}
+.pageno{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);width:27px;height:27px;
+  border:1.5px solid var(--bamboo-dark);border-radius:50%;background:rgba(255,250,240,.55);
+  text-align:center;line-height:25px;color:#6e4f1d;
+  font-family:"Libre Caslon Text",Georgia,serif;font-size:13px;z-index:4;pointer-events:none}
+.inner{flex:1;display:flex;flex-direction:column;padding:26px 22px 40px 22px;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:none;scrollbar-width:none}
+.inner::-webkit-scrollbar{display:none}
+
+/* ---------- side tabs ----------
+   Raised near the top of the book, one at each outer edge.
+   Each tab lives in a clip lane pinned to its edge: the book
+   itself has no overflow clip (the pages' shadows spill onto
+   the table), so without the lane a tab sliding outward
+   would sit visible on the wood. The lane clips it exactly
+   at the book's edge, so sliding out disappears — the same
+   off-the-side exit the phone gets from its screen edge.
+   The lane is wider and taller than the tab to leave room
+   for the basket's count badge (top-left of the tab) and
+   both tabs' soft shadows at rest; slideTabs travels 135%
+   of the tab's width, enough to clear badge and shadow
+   fully past the edge. The lane takes no touches itself. */
+.tab-clip{position:absolute;top:65px;width:52px;height:76px;z-index:26;
+  overflow:hidden;pointer-events:none}
+.tab-clip.dots-clip{left:0}
+.tab-clip.basket-clip{right:0}
+.tab{position:absolute;top:7px;will-change:transform;width:38px;height:58px;border:none;color:#fff;
+  display:flex;align-items:center;justify-content:center;transition:transform .18s ease;
+  pointer-events:auto}
+.tab:active{transform:scale(.94)}
+.tab.dots{left:0;background:var(--chilli-dark);border-radius:0 12px 12px 0;font-size:20px;font-weight:700;
+  box-shadow:inset -2px 0 0 var(--gold),3px 3px 8px rgba(0,0,0,.35);letter-spacing:1px}
+.tab.basket{right:0;background:#0f4423;border-radius:12px 0 0 12px;
+  box-shadow:inset 2px 0 0 var(--gold),-3px 3px 8px rgba(0,0,0,.35)}
+.tab.basket svg{width:21px;height:21px}
+.badge{position:absolute;top:-7px;left:-7px;background:var(--gold);color:#2a1a0e;border:1.5px solid var(--paper2);border-radius:50%;
+  min-width:21px;height:21px;padding:0 4px;font-size:12px;line-height:21px;font-weight:800;text-align:center;
+  box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.badge.badge-pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.45)}}
+
+/* The page never shifts sideways for drawers or turns: the seam and
+   page outline stay pixel-fixed, only the sheet moves. */
+
+/* ---------- cover ---------- */
+.cover{padding:0;background:#171009}
+.cover-photo{position:relative;flex:1;min-height:0;background:#171009}
+/* the achar bowl and right-hand momo sit at the photo's right
+   edge, so the crop is biased right — a centred crop cuts them
+   off, worst on the narrow phone cover (see breakpoints below) */
+.cover-photo img{width:100%;height:100%;object-fit:cover;object-position:64% 50%;display:block;opacity:1}
+.cover-photo::before{content:"";position:absolute;left:0;top:0;bottom:0;width:38px;z-index:1;
+  background:linear-gradient(90deg,rgba(20,8,3,.65),rgba(20,8,3,.18) 55%,transparent)}
+/* deep top band so the gold credit sits calm over the big red
+   pepper, easing out before the plate so the food stays bold */
+.cover-photo::after{content:"";position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,6,3,.88),rgba(10,6,3,.64) 9%,rgba(10,6,3,.3) 17%,transparent 30%,transparent 44%,rgba(16,10,6,.88));}
+.cover-title{position:absolute;left:0;right:0;bottom:0;z-index:2;text-align:center;color:#fff3d9;padding:0 30px 40px}
+.cover-kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:0 0 10px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.cover-kicker::before,.cover-kicker::after{content:"";display:inline-block;width:26px;height:2px;vertical-align:middle;
+  background:linear-gradient(90deg,transparent,var(--achar));border-radius:2px;margin:0 10px 3px 0}
+.cover-kicker::after{background:linear-gradient(90deg,var(--achar),transparent);margin:0 0 3px 10px}
+.cover-title h1{font-family:"Libre Caslon Text",Georgia,serif;font-size:clamp(36px,9.4vw,49px);line-height:1.02;margin:0;font-weight:700;letter-spacing:.01em;
+  text-shadow:0 3px 18px rgba(0,0,0,.55)}
+.cover-title h1 span{color:var(--gold);font-style:italic}
+.cover-sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:17px;margin:10px 0 0;color:#ffe9c4}
+.cover-credit{position:absolute;top:20px;left:0;right:0;z-index:2;text-align:center;color:var(--gold);
+  font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:14px;letter-spacing:.02em;
+  text-shadow:0 1px 3px rgba(0,0,0,.9),0 2px 14px rgba(0,0,0,.75)}
+
+/* inside of the cover: smooth blank paper, a quiet title frame */
+.inner.inside{padding:22px}
+.inside-frame{flex:1;border:2px solid rgba(176,35,13,.6);outline:1px solid rgba(138,100,47,.65);
+  outline-offset:5px;border-radius:6px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:20px 14px;gap:10px;
+  position:relative;overflow:hidden}
+.inside-frame::before,.inside-frame::after{content:"";position:absolute;left:0;right:0;height:9px;
+  background:var(--weave),var(--bamboo)}
+.inside-frame::before{top:0}
+.inside-frame::after{bottom:0}
+.inside-kicker{font-family:"Libre Caslon Text",Georgia,serif;font-size:15px;font-weight:700;font-variant:small-caps;letter-spacing:.05em;color:var(--leaf);margin:0}
+.inside-title{font-family:"Libre Caslon Text",Georgia,serif;font-size:44px;color:var(--chilli);margin:0;line-height:1}
+.inside-sub{font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:15px;color:var(--ink-soft);margin:0}
+
+/* ---------- welcome card: the table left of the closed cover ----------
+   A dark card resting on the wood beside the book, not another
+   page: near-black plate tone to match the cover's dark vibe,
+   white primary text, gold headings and accents, silver
+   secondary text — a bright note beside the dark book looked
+   odd. As the cover flips open the card slides left and fades
+   away under the turning sheet, driven 1:1 by the same turn
+   progress as every shadow (see renderTurn), and slides back in
+   as the cover closes — never a pop at either end. It sits below
+   every page, peek and turn shadow (z-index:0) and takes no
+   touches, so a flip can start right on top of it. */
+.welcome{position:absolute;left:0;top:0;bottom:0;width:50%;z-index:0;
+  display:flex;align-items:center;justify-content:center;
+  padding:30px 34px 30px 26px;pointer-events:none;
+  will-change:transform,opacity}
+.welcome-card{position:relative;width:min(402px,100%);max-height:100%;
+  background:radial-gradient(120% 90% at 50% 0%,rgba(224,170,62,.13),transparent 55%),
+    linear-gradient(165deg,#2a1a0e,#171009 58%,#100a05);
+  border:1.5px solid rgba(224,170,62,.65);
+  border-radius:8px;padding:36px 32px 28px;
+  box-shadow:inset 0 0 0 1px rgba(255,248,234,.07),0 20px 42px rgba(0,0,0,.6),0 3px 10px rgba(0,0,0,.45);
+  transform:rotate(-1.1deg)}
+.welcome-card::before,.welcome-card::after{content:"";position:absolute;left:0;right:0;height:9px;
+  background:var(--weave),var(--bamboo);opacity:.45}
+.welcome-card::before{top:0;border-radius:6px 6px 0 0}
+.welcome-card::after{bottom:0;border-radius:0 0 6px 6px}
+.welcome-kicker{font-family:"Libre Caslon Text",Georgia,serif;font-size:15px;font-weight:700;font-variant:small-caps;letter-spacing:.05em;color:var(--gold);margin:0 0 8px}
+.welcome-kicker::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 50% 36%,var(--garnish) 0 20%,var(--achar) 24% 64%,var(--chilli-dark) 100%);
+  box-shadow:0 0 0 1.5px rgba(224,170,62,.75);vertical-align:-1px;margin-right:9px}
+.welcome-title{font-family:"Libre Caslon Text",Georgia,serif;font-size:40px;line-height:1.05;
+  color:#fffaf0;margin:0;font-weight:700}
+.welcome-title .np{font-size:21px;color:var(--gold);font-weight:400;white-space:nowrap}
+.welcome-intro{font-size:15.5px;line-height:1.55;color:#ece5d8;margin:12px 0 0}
+.welcome-steps{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.welcome-steps li{display:flex;gap:12px;align-items:flex-start;
+  font-size:14.5px;line-height:1.45;color:#c9c2b2}
+.welcome-steps b{color:#fffaf0}
+.welcome-steps .n{flex:0 0 27px;width:27px;height:27px;border:1.5px solid rgba(224,170,62,.8);
+  border-radius:50%;background:rgba(224,170,62,.1);text-align:center;line-height:25px;
+  color:var(--gold);font-family:"Libre Caslon Text",Georgia,serif;font-size:13.5px}
+.welcome-enjoy{margin:20px 0 0;padding-top:16px;border-top:1.5px solid rgba(224,170,62,.45);
+  font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;font-size:16px;
+  line-height:1.5;color:#d8d2c4;text-align:center}
+.welcome-begin{margin:10px 0 0;text-align:center;font-size:13.5px;font-weight:800;
+  letter-spacing:.02em;color:var(--gold)}
+
+/* ---------- headings / contents ---------- */
+h2{font-family:"Libre Caslon Text",Georgia,serif;color:var(--chilli);font-size:30px;margin:2px 0 4px;line-height:1.12}
+h2 .np{font-size:19px;color:var(--ink-soft);font-weight:400;white-space:nowrap}
+.eyebrow{font-family:"Libre Caslon Text",Georgia,serif;font-size:15px;font-weight:700;font-variant:small-caps;letter-spacing:.05em;color:var(--leaf);margin:0 0 4px}
+/* the little achar bowl that sits at the centre of every plate:
+   red sauce, coriander sprig on top, bamboo rim */
+.eyebrow::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;
+  background:radial-gradient(circle at 50% 36%,var(--garnish) 0 20%,var(--achar) 24% 64%,var(--chilli-dark) 100%);
+  box-shadow:0 0 0 1.5px var(--bamboo);vertical-align:-1px;margin-right:9px}
+.rule{height:0;margin:10px 0 14px;border-top:2.5px solid var(--chilli);
+  border-bottom:1px solid var(--bamboo);padding-bottom:3px}
+.toc-sec{font-family:"Libre Caslon Text",Georgia,serif;font-variant:small-caps;font-weight:700;color:var(--chilli);
+  border-bottom:2px solid var(--bamboo);padding-bottom:3px;
+  font-size:17px;letter-spacing:.06em;margin:16px 0 2px}
+.toc-sec:first-of-type{margin-top:4px}
+.toc-row{display:flex;align-items:baseline;gap:8px;width:100%;background:none;border:none;text-align:left;
+  padding:9px 2px;min-height:42px;font-size:16.5px;color:var(--ink);border-radius:8px}
+.toc-row:hover,.toc-row:focus-visible{background:rgba(201,126,16,.15)}
+.toc-row .nm{font-weight:700}
+.toc-row .np{color:var(--ink-soft);font-size:14px}
+.toc-row .dots-leader{flex:1;border-bottom:2px dotted var(--bamboo);transform:translateY(-4px)}
+.toc-row .pr{color:var(--leaf);font-weight:800;font-size:14.5px}
+.toc-row .pg{font-family:"Libre Caslon Text",Georgia,serif;color:var(--bamboo-dark);min-width:23px;height:23px;
+  line-height:21px;text-align:center;border:1.5px solid var(--bamboo);border-radius:50%;
+  background:rgba(255,250,240,.55);font-size:13px}
+.toc-row.current .nm{color:var(--chilli)}
+.toc-note{margin-top:auto;padding-top:16px;font-family:"Libre Caslon Text",Georgia,serif;font-style:italic;
+  color:var(--ink-soft);font-size:14.5px;line-height:1.5}
+
+/* ---------- product page ---------- */
+.art{position:relative;z-index:1;border-radius:14px;overflow:hidden;flex:0 0 44%;min-height:210px;cursor:pointer;
+  border:5px solid #1d130c;padding:0;width:100%;background:#1d130c;
+  box-shadow:0 0 0 1.5px var(--bamboo),0 10px 22px rgba(32,19,10,.4)}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+/* ad-photo finish: soft vignette + top sheen over the picture */
+.art::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:8px;
+  background:linear-gradient(180deg,rgba(255,246,220,.14),transparent 26%),radial-gradient(115% 100% at 50% 42%,transparent 62%,rgba(24,10,2,.34))}
+/* Water, two ways: both photos live in the frame, already decoded.
+   The chosen one is zoomed in close; picking Cold/Hot crossfades
+   and zooms the other in — in place, no page rebuild, no blank. */
+.duo{position:absolute;inset:0}
+.duo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  opacity:0;transform:scale(1.02);pointer-events:none;
+  transition:opacity .55s ease,transform .85s cubic-bezier(.22,1,.36,1)}
+.duo img.on{opacity:1;transform:scale(1.12)}
+/* the ice glass sits right of centre, the hot mug just right of
+   centre; keep both in frame when the narrow phone page crops */
+/* the popup photo and the travelling morph clone carry the same
+   data-duo crop, so the picture never re-crops mid-flight or at
+   the handoff between page, clone and popup */
+.duo img[data-duo="Cold"],.diagram-img[data-duo="Cold"],.morph img[data-duo="Cold"]{object-position:60% 50%}
+.duo img[data-duo="Hot"],.diagram-img[data-duo="Hot"],.morph img[data-duo="Hot"]{object-position:54% 50%}
+/* Veg Momo (page 3) is the one page that used to scroll: four
+   badges wrap to a second row. Its photo gives back the height
+   instead — shrinkable frame, tighter spacing, no scrolling —
+   so it fits like every other page. Contents still scrolls. */
+.inner.item-veg{overflow-y:hidden}
+.inner.item-veg .art{flex:0 1 40%;min-height:118px}
+.inner.item-veg .badges{margin-top:9px}
+.inner.item-veg .summary{margin-top:8px}
+.inner.item-veg .buy-row{padding-top:10px}
+.inner.item-veg .in-order{min-height:0;margin-top:2px}
+.steam{position:absolute;top:2%;left:8%;right:8%;height:52%;pointer-events:none;z-index:2}
+.steam span{position:absolute;bottom:0;width:34px;height:78%;border-radius:50%;
+  background:radial-gradient(ellipse 46% 62% at 50% 62%,rgba(255,255,255,.95),rgba(255,255,255,.35) 55%,transparent 72%);
+  filter:blur(5px);opacity:0;transform-origin:50% 100%;animation:rise 3.8s ease-in-out infinite}
+.steam span:nth-child(1){left:12%}
+.steam span:nth-child(2){left:32%;animation-delay:.9s;animation-duration:4.4s}
+.steam span:nth-child(3){left:50%;animation-delay:1.8s}
+.steam span:nth-child(4){left:68%;animation-delay:.45s;animation-duration:4.1s}
+.steam span:nth-child(5){left:84%;animation-delay:2.6s;animation-duration:4.6s}
+@keyframes rise{0%{transform:translateY(26%) scale(.72,1) skewX(0deg);opacity:0}
+  30%{opacity:.95}
+  58%{transform:translateY(-6%) scale(1.05,1.12) skewX(-7deg);opacity:.7}
+  100%{transform:translateY(-34%) scale(1.5,1.3) skewX(9deg);opacity:0}}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.badge-chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;
+  padding:4px 9px;border-radius:3px;background:transparent;color:#5f421a;border:1px solid rgba(138,100,47,.7)}
+.badge-chip.leaf{color:var(--leaf);border-color:rgba(28,92,49,.65)}
+.badge-chip.ice{color:var(--ice);border-color:rgba(23,97,122,.65)}
+.badge-chip.hot{color:var(--chilli);border-color:rgba(176,35,13,.65)}
+.badge-chip svg{width:12px;height:12px}
+.summary{font-size:16px;line-height:1.55;color:#38220e;margin:10px 0 0}
+.meta{font-size:13.5px;color:var(--ink-soft);margin:8px 0 0}
+.meta b{color:var(--ink)}
+.buy-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:auto;padding-top:16px}
+.price{font-family:"Libre Caslon Text",Georgia,serif;font-size:28px;font-weight:700;color:var(--ink)}
+.price small{display:block;font-family:Karla,sans-serif;font-size:11.5px;font-weight:700;
+  color:#7d5208}
+.add{background:var(--chilli);color:var(--paper2);border:1.5px solid var(--chilli-dark);border-radius:6px;padding:13px 24px;min-height:48px;
+  font-size:16px;font-weight:800;box-shadow:0 3px 0 var(--chilli-dark);transition:background .2s,transform .15s,box-shadow .15s}
+.add:hover{background:var(--chilli-dark)} .add:active{transform:translateY(2px);box-shadow:0 1px 0 var(--chilli-dark)}
+.add.added{background:var(--leaf)}
+.in-order{font-size:13px;font-weight:800;color:var(--leaf);margin-top:8px;text-align:right;min-height:17px}
+.choice{display:flex;gap:8px;margin-top:12px}
+.choice button{flex:1;min-height:44px;border-radius:6px;border:2px solid var(--line);background:var(--paper2);
+  font-size:15px;font-weight:800;color:var(--ink-soft)}
+.choice button[aria-pressed="true"]{border-color:var(--chilli);color:var(--chilli);background:rgba(217,58,22,.1);box-shadow:inset 0 0 0 1px rgba(176,35,13,.35)}
+/* Water, two ways: Cold picks up the ice, Hot picks up the achar */
+.choice button[data-choice="Cold"][aria-pressed="true"]{border-color:var(--ice);color:var(--ice);
+  background:rgba(127,182,201,.22);box-shadow:inset 0 0 0 1px rgba(23,97,122,.4)}
+.add.has-qty{background:var(--leaf);border-color:#0f4423;box-shadow:0 3px 0 #0f4423}
+/* ---------- drinks: the cold side of the menu ----------
+   Ice-blue eyebrow, rule and chilled badges, taken from the
+   condensation and ice in the drink photos; lunch stays achar. */
+.inner.item-coke .eyebrow,.inner.item-diet-coke .eyebrow,.inner.item-fanta .eyebrow,
+.inner.item-sprite .eyebrow,.inner.item-water .eyebrow{color:var(--ice)}
+.inner.item-coke .eyebrow::before,.inner.item-diet-coke .eyebrow::before,
+.inner.item-fanta .eyebrow::before,.inner.item-sprite .eyebrow::before,
+.inner.item-water .eyebrow::before{
+  background:radial-gradient(circle at 50% 36%,#eaf6fa 0 20%,var(--ice-bright) 24% 64%,var(--ice) 100%);
+  box-shadow:0 0 0 1.5px var(--bamboo)}
+.inner.item-coke .rule,.inner.item-diet-coke .rule,.inner.item-fanta .rule,
+.inner.item-sprite .rule,.inner.item-water .rule{border-top-color:var(--ice)}
+/* chilled badges carry the ice class in the data (see MENU) */
+
+/* ---------- turned page: the left page is paper already read ----------
+   Quiet, not greyed out: chrome colours step back and a translucent
+   paper wash sits over the photo (an overlay, never a filter or
+   opacity on the <img>, so the bitmap paints exactly as before).
+   No breathing, no steam, no Add button — flip back to order it. */
+.page.left:has(.inner.turned),.clone-page.left:has(.inner.turned){
+  background:var(--paper-tex),linear-gradient(270deg,#d8ba82 0,#efdcb2 5.5%,#ecd9ae 12%,#ecd9ae 100%)}
+.page.left:has(.inner.turned)::after,.clone-page.left:has(.inner.turned)::after{opacity:.3}
+.inner.turned h2{color:#8f4a2c}
+.inner.turned h2 .np{color:#7d5c33}
+.inner.turned .eyebrow{color:#4d6b42}
+.inner.turned .rule{opacity:.45}
+.inner.turned .art{cursor:default;border-color:#4a3826;
+  box-shadow:0 0 0 1.5px rgba(201,160,97,.6),0 6px 16px rgba(32,19,10,.3)}
+.inner.turned .art::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,rgba(247,234,208,.24),rgba(236,217,174,.38))}
+.inner.turned .badges{opacity:.62}
+.inner.turned .summary{color:#513a1e}
+.inner.turned .meta{color:#6e5230}
+.inner.turned .price{color:#4d6b42;font-size:23px}
+.inner.turned .price small{color:#8a6f3d}
+.buy-row.turned-row{min-height:48px}
+.turned-note{font-size:13px;font-weight:800;color:#4d6b42;text-align:right;line-height:1.4;max-width:58%}
+.turned-note .flip-back{display:block;font-weight:700;color:#7d5c33;font-size:12px}
+.choice.quiet-choice span{flex:1;min-height:44px;border-radius:6px;border:2px solid rgba(176,130,71,.55);
+  background:rgba(255,247,226,.55);font-size:15px;font-weight:800;color:#7d5c33;
+  display:flex;align-items:center;justify-content:center}
+.choice.quiet-choice span.chosen{border-color:rgba(156,26,12,.45);color:#8f4a2c;background:rgba(156,26,12,.06)}
+/* brief confirmation when a dish lands in the order */
+.toast{position:fixed;left:50%;bottom:calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  transform:translate(-50%,16px);z-index:60;pointer-events:none;opacity:0;visibility:hidden;
+  background:var(--leaf);color:var(--paper2);border:1.5px solid #0f4423;border-radius:6px;
+  padding:12px 20px;font-size:15px;font-weight:800;white-space:nowrap;max-width:92vw;
+  box-shadow:0 10px 26px rgba(0,0,0,.45);transition:opacity .25s ease,transform .25s ease,visibility 0s .25s}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .25s ease,transform .25s ease}
+.toast .tick{color:var(--gold);margin-right:7px}
+
+/* ---------- contents drawer (grows out of the ⋮ tab) ---------- */
+.drawer{position:absolute;left:0;top:0;bottom:0;width:min(76%,350px);z-index:20;
+  background:var(--paper-tex),linear-gradient(90deg,#f0dcb0,#fdf3da 14%);border-radius:0 18px 18px 0;
+  border-right:3px solid var(--bamboo);
+  box-shadow:10px 0 30px rgba(40,22,5,.45);padding:24px 20px 20px 46px;overflow-y:auto;scrollbar-width:none;
+  transform-origin:19px 101px;transform:scale(.06);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .68s cubic-bezier(.22,1,.36,1),opacity .35s ease,visibility 0s .68s}
+.drawer::-webkit-scrollbar{display:none}
+.drawer::before,.order-drawer::before{content:"";position:absolute;top:0;left:0;right:0;height:10px;
+  background:var(--weave),var(--bamboo);pointer-events:none}
+.drawer::before{border-radius:0 18px 0 0}
+.order-drawer::before{border-radius:18px 0 0 0}
+/* both drawers grow out of their tab the same way */
+.drawer.open,.order-drawer.open{transform:scale(1);opacity:1;pointer-events:auto;visibility:visible;transition:transform .68s cubic-bezier(.22,1,.36,1),opacity .35s ease}
+.drawer h2,.order-drawer h2{font-size:24px}
+.drawer .toc-row{font-size:15px}
+.drawer .toc-row .nm,.drawer .toc-row .np{white-space:nowrap}
+.drawer .toc-row .np{font-size:12.5px}
+.scrim{position:absolute;inset:0;z-index:15;border-radius:16px;background:rgba(20,16,12,.5);opacity:0;pointer-events:none;transition:opacity .45s ease}
+.scrim.open{opacity:1;pointer-events:auto}
+
+/* ---------- order drawer (grows out of the basket tab, right side) ---------- */
+.order-drawer{position:absolute;right:0;top:0;bottom:0;width:min(88%,380px);z-index:20;
+  background:var(--paper-tex),linear-gradient(270deg,#f0dcb0,#fdf3da 14%);border-radius:18px 0 0 18px;
+  border-left:3px solid var(--bamboo);
+  box-shadow:-10px 0 30px rgba(40,22,5,.45);padding:24px 46px 20px 18px;overflow-y:auto;scrollbar-width:none;
+  transform-origin:calc(100% - 19px) 101px;transform:scale(.06);opacity:0;pointer-events:none;visibility:hidden;
+  transition:transform .68s cubic-bezier(.22,1,.36,1),opacity .35s ease,visibility 0s .68s}
+.order-drawer::-webkit-scrollbar{display:none}
+.order-drawer .note{padding:14px 12px 12px 22px}
+.order-drawer .note::before{left:11px}
+.order-drawer .note-title{font-size:24px}
+.order-drawer .note-row{font-size:20px;gap:5px}
+.order-drawer .qty button{width:31px;height:31px}
+.order-drawer .remove{width:28px;height:31px;flex-basis:28px}
+.order-drawer .note-totals .grand{font-size:24px}
+
+/* ---------- detail popup ---------- */
+/* the popup sits centred over the whole spread, as a card
+   clearly smaller than the screen — margins all round, the
+   page still visible behind it — instead of blocking the
+   whole spread. The photo inside keeps its old size: it
+   takes a bigger share of the narrower card (diagramHTML). */
+.pop{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+  border-radius:16px;background:rgba(20,16,12,.5)}
+.pop.open{display:flex}
+/* No woven strip across the top of the card, and no scale/translate
+   entrance: the card must sit at its final size from the first
+   frame, because the morph clone (controls.js) measures the popup
+   photo's rect and travels exactly to it. The old popin scaled the
+   card from .9 while the clone measured, so the photo landed ~10%
+   small and shifted, then the card grew out from under it — the
+   "shrinks way off, doesn't match" jump. Fade only; the travelling
+   photo is the entrance.
+   The card itself never scrolls: .pop-head (title + photo) is
+   fixed at the top, .pop-scroll (badges, ingredients, price)
+   scrolls underneath it, and the close button rides the card. */
+/* same proportions as the phone card (mobile.css): clearly
+   smaller than the book, page visible in the margins all
+   round, 84% of the height at most — the photo keeps its
+   size via its bigger share of the card (diagramHTML), and
+   the morph clone travels to its exact measured frame */
+.popcard{width:min(72%,460px);max-height:84%;display:flex;flex-direction:column;overflow:hidden;
+  background:var(--paper-tex),var(--paper2);border:2px solid var(--bamboo);
+  border-radius:18px;padding:0;position:relative;box-shadow:0 22px 55px rgba(0,0,0,.5);
+  animation:popfade .3s ease both}
+/* clean paper at the top of the card, always: no woven
+   binding strip across the popup, on any screen size */
+.popcard::before{content:none}
+.pop-head{flex:0 0 auto;position:relative;z-index:2;padding:16px 18px 12px;
+  box-shadow:0 12px 16px -12px rgba(60,35,10,.5)}
+.pop-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-width:none;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 18px 18px}
+.pop-scroll::-webkit-scrollbar{display:none}
+@keyframes popfade{from{opacity:0}}
+.popcard h2{font-size:24px;padding-right:36px}
+.popcard .eyebrow{padding-right:42px;white-space:nowrap}
+.pop-buy .price small{white-space:nowrap}
+.pop-buy .add{white-space:nowrap;padding:13px 18px}
+.pop-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:none;
+  background:rgba(217,58,22,.13);color:var(--chilli);border:1.5px solid rgba(176,35,13,.4);font-size:17px;font-weight:800;z-index:3}
+/* textbook-diagram detail: photo in the middle, labels either side,
+   thin leader lines ending in a dot on the exact part */
+.diagram-wrap{margin:8px 0 0}
+.diagram{position:relative;aspect-ratio:100/74}
+.diagram-img{position:absolute;left:22%;top:0;width:56%;height:100%;object-fit:cover;display:block;
+  border-radius:12px;border:4px solid #1d130c;
+  box-shadow:0 0 0 1.5px var(--bamboo),0 8px 18px rgba(32,19,10,.4)}
+.diagram-img.swap-zoom{animation:diagswap .55s cubic-bezier(.22,1,.36,1)}
+@keyframes diagswap{from{opacity:.25;transform:scale(1.07)}to{opacity:1;transform:scale(1)}}
+.leader{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.leader polyline{fill:none;stroke:rgba(84,56,28,.85);stroke-width:.32;stroke-linecap:round}
+.leader circle{fill:var(--gold);stroke:var(--chilli);stroke-width:.28}
+.diag-label{position:absolute;width:20%;transform:translateY(-50%);pointer-events:none;
+  font-size:clamp(10px,2.6vw,12px);font-weight:700;line-height:1.28;color:var(--ink)}
+.diag-label.left{left:0;text-align:right}
+.diag-label.right{right:0;text-align:left}
+.popcard p{font-size:15px;line-height:1.58;color:#38220e;margin:10px 0 0}
+.pop-buy{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:13px}
+.popcard .badges{flex-wrap:wrap;margin-top:9px}
+.popcard .badge-chip{font-size:11px;padding:4px 8px;white-space:nowrap}
+/* zoom-into-the-plate entrance: clone morphs from the page photo to the
+   diagram, labels + label panel settle in after it lands */
+.pop.enter .popcard{animation:popfade .45s ease both}
+.pop.enter .diag-label{animation:diaglabelin .45s ease both;animation-delay:var(--d,.4s)}
+.pop.enter .leader{animation:labelin .5s ease both;animation-delay:.38s}
+.pop.enter .food-label,.pop.enter .badges{animation:labelin .5s ease both;animation-delay:.3s}
+@keyframes labelin{from{opacity:0;transform:translateY(6px)}}
+@keyframes diaglabelin{from{opacity:0;transform:translateY(calc(-50% + 7px))}to{opacity:1;transform:translateY(-50%)}}
+.pop.leaving{opacity:0;transition:opacity .17s ease;pointer-events:none}
+/* The travelling clone: controls.js animates its rect, border width
+   and radius from the page photo's exact frame to the popup photo's
+   exact frame (and back on close), so at both ends it is pixel-
+   identical to the photo underneath and removing it cannot jump.
+   Both photos crop with object-fit:cover, exactly like the page
+   frame and the diagram — the old contain on .m-half letterboxed
+   the inside photo inside the portrait popup frame, so it arrived
+   far smaller than the photo it handed off to. .m-shade is the page
+   photo's vignette (.art::before), fading out as the clone lands
+   in the popup (which has none) and back in on the way home. */
+.morph{position:absolute;z-index:40;overflow:hidden;border-radius:14px;pointer-events:none;
+  border:5px solid #1d130c;box-shadow:0 0 0 1.5px var(--bamboo),0 10px 22px rgba(32,19,10,.4)}
+.morph img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:cover}
+.morph .m-half{opacity:0}
+.morph .m-shade{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,246,220,.14),transparent 26%),radial-gradient(115% 100% at 50% 42%,transparent 62%,rgba(24,10,2,.34))}
+/* packaged-food label panel */
+.food-label{border:2.5px solid var(--ink);border-radius:6px;background:var(--paper2);
+  box-shadow:inset 0 0 0 1px rgba(201,160,97,.6);
+  padding:10px 14px 11px;margin-top:11px;color:var(--ink)}
+.food-label .fl-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  border-bottom:7px solid var(--chilli);padding-bottom:6px}
+.food-label .fl-title{font-family:"Libre Caslon Text",Georgia,serif;font-size:21px;font-weight:700;line-height:1;color:var(--chilli)}
+.food-label .fl-portion{font-size:12px;font-weight:800;letter-spacing:.04em;text-align:right}
+.food-label .fl-ing{font-size:13px;line-height:1.5;margin:8px 0 0;color:#2a1a0d}
+.food-label .fl-ing b{font-weight:800}
+/* Achar sits in its own paragraph, a blank line below the momo */
+.food-label .fl-ing + .fl-ing{margin-top:16px}
+.food-label .fl-contains{border-top:1.5px solid var(--bamboo-dark);margin-top:9px;padding-top:7px;
+  font-size:13.5px;line-height:1.45}
+.food-label .fl-foot{border-top:4px solid var(--turmeric);margin-top:9px;padding-top:7px;
+  display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  font-size:12px;font-weight:800;color:#38220e}
+
+/* ---------- story / visit ---------- */
+.prose p{font-size:16.5px;line-height:1.68;color:#38220e;margin:12px 0 0}
+.prose p:first-of-type::first-letter{font-family:"Libre Caslon Text",Georgia,serif;font-size:44px;line-height:.9;
+  float:left;padding:4px 8px 0 0;color:var(--chilli);font-weight:700}
+.story-photo{border-radius:12px;overflow:hidden;margin-top:16px;border:5px solid #1d130c;
+  box-shadow:0 0 0 1.5px var(--bamboo),0 10px 22px rgba(32,19,10,.4);
+  flex:1 1 auto;min-height:200px}
+.story-photo img{width:100%;height:100%;min-height:200px;object-fit:cover;display:block}
+/* Our Story fits on one page like the menu pages, no scrolling:
+   the photo gives back the height instead of pushing the text
+   past the page — shrinkable frame, no fixed minimum.
+   Contents still scrolls. */
+.inner.story-page{overflow-y:hidden}
+.inner.story-page .story-photo{min-height:0}
+.inner.story-page .story-photo img{min-height:0}
+.footer-note{margin-top:auto;padding-top:22px;border-top:2px solid var(--bamboo);
+  font-size:13px;line-height:1.6;color:var(--ink-soft)}
+.footer-note b{color:var(--ink)}
+
+/* ---------- order list: the server's note ---------- */
+.note{background:repeating-linear-gradient(var(--paper2),var(--paper2) 33px,#e3c491 34px);
+  border-radius:6px 14px 14px 6px;padding:16px 18px 14px 26px;position:relative;
+  box-shadow:0 8px 22px rgba(96,44,8,.32);margin-top:14px}
+.note::before{content:"";position:absolute;left:14px;top:0;bottom:0;width:2px;background:rgba(176,35,13,.45)}
+.note::after{content:"";position:absolute;top:0;left:0;right:0;height:8px;border-radius:6px 14px 0 0;
+  background:var(--weave),var(--bamboo);pointer-events:none}
+.note-title{font-family:Caveat,cursive;font-size:27px;font-weight:700;color:var(--chilli);line-height:34px}
+.note-row{display:flex;align-items:center;gap:8px;min-height:34px;font-family:Caveat,cursive;
+  font-size:22px;font-weight:500;color:#33302a}
+.note-row .nm{flex:1;line-height:1.15}
+.note-row .amt{font-weight:700}
+.qty{display:inline-flex;align-items:center;gap:2px}
+.qty button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--bamboo-dark);background:var(--paper2);
+  font-size:17px;font-weight:800;color:var(--chilli);line-height:1}
+.qty .n{min-width:22px;text-align:center;font-family:Karla,sans-serif;font-size:15px;font-weight:800}
+.remove{background:none;border:none;color:#6e5230;font-size:15px;width:36px;height:36px;flex:0 0 36px}
+.note-empty{font-family:Caveat,cursive;font-size:23px;line-height:34px;color:#57452a;padding:6px 0}
+.note-totals{border-top:2px dashed var(--bamboo-dark);margin-top:8px;padding-top:6px}
+.note-totals .note-row{font-size:21px}
+.note-totals .grand{font-size:26px;font-weight:700;color:var(--chilli)}
+.note-fine{font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin-top:12px}
+/* Copy / Clear under the note: Copy is the main act (leaf,
+   like the basket it came from), Clear a quiet outline beside
+   it. Same press-down shadow as the Add button, so every
+   committing button in the book feels alike. */
+.order-actions{display:flex;gap:10px;margin-top:16px}
+.copy-order{flex:1;min-height:48px;border-radius:6px;border:1.5px solid #0f4423;
+  background:var(--leaf);color:var(--paper2);font-size:15.5px;font-weight:800;
+  box-shadow:0 3px 0 #0f4423;transition:background .2s,transform .15s,box-shadow .15s}
+.copy-order:hover{background:#0f4423}
+.copy-order:active{transform:translateY(2px);box-shadow:0 1px 0 #0f4423}
+.clear-order{min-height:48px;padding:0 18px;border-radius:6px;
+  border:1.5px solid var(--bamboo-dark);background:transparent;
+  color:var(--ink-soft);font-size:15px;font-weight:800}
+.clear-order:hover{background:rgba(201,126,16,.15);color:var(--ink)}
+.clear-order:active{transform:translateY(1px)}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
