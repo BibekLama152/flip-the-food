@@ -32,6 +32,10 @@ The code is split into drawers so each file has one job:
 
 Every file starts with a comment explaining what belongs in it, so a beginner can follow the code. To change a dish or a price, edit `assets/js/menu-data.js` only.
 
+## QA case study
+
+Testing approach, test cases and defects found and resolved are documented in [Flip the Food — QA Case Study](docs/Flip-the-Food-QA-Case-Study.docx).
+
 ## Built with
 
 Plain HTML, CSS and JavaScript. No framework, no build step.
