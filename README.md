@@ -1,6 +1,6 @@
 # Flip the Food
 
-A momo menu you flip through like a book. I designed and tested this concept website for a Toronto momo shop: chicken, buff (buffalo) and veg momo with sesame-tomato achar, plus cold drinks and hot or cold water.
+A menu you flip through like a book. This is a demo project for the book-like menu concept, not built for a specific shop. The momo items, prices and photos are placeholders to show the concept and can be swapped for any restaurant menu.
 
 Open `index.html` in a browser, or serve the folder with any static server. Drag left or right to turn pages. On a phone it becomes one full-width page at a time; on a computer it opens as a two-page spread.
 
@@ -13,7 +13,7 @@ Open `index.html` in a browser, or serve the folder with any static server. Drag
 - Copy order button that copies the order as plain text
 - Water page with a Cold / Hot choice that changes the photo
 
-Prices are concept prices in Canadian dollars.
+Prices are placeholder concept prices in Canadian dollars.
 
 ## Code structure
 
