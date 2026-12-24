@@ -82,13 +82,13 @@ function tabInitialOpen(fromPage,dots,basket){
   if(m)return Math.max(0,Math.min(1,1-Math.abs(parseFloat(m[1]))/135));
   return tabsShownOn(fromPage)?1:0;
 }
-/* Landing tail for the deliberately slower return: slideTabs
-   runs the icons in at two-thirds of the sheet's return speed
-   (half again as long), so a normal landing leaves them about
-   two-thirds home. This finishes the last third in one short
-   smooth motion — about 140ms for that normal case — instead
-   of the old tail that landed at 0.80 and crept for ~560ms,
-   which read as the icons sticking halfway. */
+/* Landing settle: slideTabs' return curve reaches exactly 1
+   as the page lands, so a normal flip needs no tail at all —
+   this just clears the inline transforms. The short finish
+   below only runs for an abnormal shortfall (a mid-settle
+   grab sprung back to its start page), never after a normal
+   landing: icons still travelling after the page stops is
+   exactly the awkward creep this replaced. */
 function startTabTail(fromOpen){
   if(tabTailRaf)cancelAnimationFrame(tabTailRaf);
   tabTailRaf=0;
@@ -800,11 +800,15 @@ function solveS(f,target){
      staying gone through Our Story and Visit Us.
    - between tab-less pages the target stays 0.
    The outward leg follows the target exactly. The return leg
-   is scaled to two-thirds speed — half again as long — in
-   one continuous motion: about two-thirds home when the page
-   lands, then startTabTail's short finish. No halfway pause
-   and no long creep. Reversing retraces the same curve, so a
-   spring-back never jumps.
+   raises the target to the 1.35 power: same start, same
+   landing moment, fully home exactly when the page lands —
+   but the curve sits below the exact-follow line early on, so
+   the icons set off calmer, catch up through the middle of
+   the return, and flatten into rest with the sheet. No
+   longer duration and no after-landing tail: stretching the
+   return past the landing (two-thirds speed, then a finish)
+   brought back the awkward creep. Reversing retraces the
+   same curve, so a spring-back never jumps.
    tabOffset is a mid-flight grab: a flip started while the
    tabs were still travelling carries their shortfall at
    the start and fades it out over the travel, so they
@@ -822,7 +826,7 @@ function slideTabs(f,p){
   }else{
     target=0;slidingIn=false;
   }
-  var open=slidingIn?target*(2/3):target;
+  var open=slidingIn?Math.pow(target,1.35):target;
   if(f.tabOffset)open+=f.tabOffset*(1-t);
   open=Math.max(0,Math.min(1,open));
   f.tabOpen=open;tabOpenNow=open;
