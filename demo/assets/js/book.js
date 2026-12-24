@@ -82,16 +82,13 @@ function tabInitialOpen(fromPage,dots,basket){
   if(m)return Math.max(0,Math.min(1,1-Math.abs(parseFloat(m[1]))/135));
   return tabsShownOn(fromPage)?1:0;
 }
-/* The settle tail: slide-in deliberately lands short
-   (slideTabs, at 0.80), and this eases the last stretch in
-   over ~560ms after the page lands — a slow, gentle landing
-   with no kick at either end (smootherstep: zero slope where
-   the sheet stops and where the tabs come to rest), instead
-   of rushing the final pixels home with the sheet.
-   Slide-out never uses it — leaving stays exactly as fast
-   as it was. A new flip takes over cleanly: the tail stops
-   and the flip reads the tabs' current position back
-   (tabInitialOpen). */
+/* Landing cleanup only: slideTabs now brings the tabs all
+   the way home with the sheet in one continuous motion, so
+   there is no slow settle tail after landing (that tail —
+   landing at 0.80, then creeping the last stretch over
+   ~560ms with zero starting slope — read on the phone as
+   the icons getting stuck halfway and coming back slowly).
+   This just clears the inline transform at rest. */
 function startTabTail(fromOpen){
   if(tabTailRaf)cancelAnimationFrame(tabTailRaf);
   tabTailRaf=0;
@@ -371,8 +368,8 @@ function warm(src){
 }
 function warmPage(i){
   var p=PAGES[i];
-  if(p==="cover")return warm("../assets/images/cover-hero.jpg");
-  if(p==="story")return warm("../assets/images/story-ad.jpg");
+  if(p==="cover")return warm("assets/images/cover-hero.jpg");
+  if(p==="story")return warm("assets/images/story-ad.jpg");
   if(typeof p==="number"){
     var m=MENU[p];
     /* Water: both Cold and Hot photos decoded before landing, so
@@ -383,7 +380,7 @@ function warmPage(i){
   return Promise.resolve();
 }
 function warmAll(){
-  warm("../assets/images/cover-hero.jpg");
+  warm("assets/images/cover-hero.jpg");
   /* First flips first: Chicken and Buff are the pages a
      reader reaches in the opening seconds, so their photos
      decode before everything else. The rest — later pages,
@@ -401,7 +398,7 @@ function warmAll(){
       warm(m.img);
       if(m.imgs)m.choice.forEach(function(c){warm(m.imgs[c]);});
     });
-    warm("../assets/images/story-ad.jpg");
+    warm("assets/images/story-ad.jpg");
     MENU.forEach(function(m){warm(m.half);});
   };
   if(window.requestIdleCallback)requestIdleCallback(rest,{timeout:2500});
@@ -794,16 +791,16 @@ function solveS(f,target){
      Story) runs it in reverse: out the sides and gone,
      staying gone through Our Story and Visit Us.
    - between tab-less pages the target stays 0.
-   Slide-out follows the target exactly, at the speed it
-   always had. Slide-in is eased slower still: it lags
-   the target (the 1.35 power) and lands short, at 0.80,
-   then startTabTail glides the last stretch in over
-   ~560ms after the page lands — a slow, gentle landing
-   instead of rushing home with the sheet. Reversing a
-   slide-in retraces the same lagged curve, so a spring-back
-   never jumps. tabOffset is the mid-settle grab: a flip
-   started while the tabs were still settling carries their
-   shortfall through the turn, fading as they slide out. */
+   Both directions follow the target exactly, in one
+   continuous motion with the sheet: out as it turns, back
+   in as it lands, fully home the moment the page lands —
+   no lagged curve, no landing short, no slow tail after
+   (that read as the icons sticking halfway). Reversing
+   retraces the same curve, so a spring-back never jumps.
+   tabOffset is a mid-flight grab: a flip started while the
+   tabs were still travelling carries their shortfall at
+   the start and fades it out over the travel, so they
+   neither snap at touch-down nor creep after landing. */
 function slideTabs(f,p){
   var t=f.dir>0?p:1-p; /* travel progress, 0 start -> 1 landed */
   var target,slidingIn;
@@ -817,8 +814,8 @@ function slideTabs(f,p){
   }else{
     target=0;slidingIn=false;
   }
-  var open=reduced||!slidingIn?target:0.80*Math.pow(target,1.35);
-  if(f.tabOffset)open+=f.tabOffset*target;
+  var open=target;
+  if(f.tabOffset)open+=f.tabOffset*(1-t);
   open=Math.max(0,Math.min(1,open));
   f.tabOpen=open;tabOpenNow=open;
   applyTabOpen(f.dots,f.basket,open);
