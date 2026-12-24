@@ -60,7 +60,7 @@ function tabModeFor(fromPage,toPage){
   var a=tabsShownOn(fromPage),b=tabsShownOn(toPage);
   return a&&b?"both":!a&&!b?"off":b?"in":"out";
 }
-var tabOpenNow=null,tabAnim=null;
+var tabOpenNow=null,tabAnim=null,tabQueued=null;
 function applyTabOpen(dots,basket,open){
   var out=(1-Math.max(0,Math.min(1,open)))*135;
   /* no CSS transition while sliding: slideTabs and the settle
@@ -82,26 +82,39 @@ function tabInitialOpen(fromPage,dots,basket){
   if(m)return Math.max(0,Math.min(1,1-Math.abs(parseFloat(m[1]))/135));
   return tabsShownOn(fromPage)?1:0;
 }
-/* Independent tab motion (demo tabs4): the icons no longer
+/* Independent tab motion (demo tabs5): the icons no longer
    follow a curve derived from the sheet position — that
    target-following made them stall around the middle of the
    return, then complete the landing. Instead slideTabs only
    notices which phase the flip is in (heading out, or return
    begun) and this animator moves the tabs on its own clock:
    one continuous ease-in-out run, fastest through the middle,
-   no pause points. Return takes ~700ms for the full travel,
-   out ~380ms, scaled by the distance actually left, so a
-   mid-flight grab or a re-flip simply retargets from wherever
-   the tabs are — no snap, no stuck frame. The animator looks
-   the tabs up by id every frame, so a landing re-render that
-   rebuilds them never interrupts the motion. */
+   no pause points. Return takes ~700ms for the full travel.
+   The out leg is short (~190ms) and a return asked for while
+   it is still travelling is QUEUED until the tabs are fully
+   out, never retargeted mid-flight: tabs4 retargeted at the
+   flip's halfway point, so on every menu-to-menu flip (a
+   flick especially) the icons barely left before coming
+   back, and only entering page 1 — where the return starts
+   at once — showed the full slow motion. Queuing makes the
+   same out-then-slow-return run on printed pages 1 to 8,
+   both directions, however fast the flip. A reversal before
+   halfway clears the queue. The animator looks the tabs up
+   by id every frame, so a landing re-render that rebuilds
+   them never interrupts the motion. */
 function cancelTabAnim(){
   if(tabAnim&&tabAnim.raf)cancelAnimationFrame(tabAnim.raf);
-  tabAnim=null;
+  tabAnim=null;tabQueued=null;
+}
+function runTabQueued(){
+  if(tabQueued===null)return;
+  var q=tabQueued;tabQueued=null;
+  startTabAnim(q,q?700:190);
 }
 function startTabAnim(to,fullDur){
   var from=(tabOpenNow===null)?to:tabOpenNow;
   if(reduced||Math.abs(to-from)<0.001){
+    var queued=tabQueued;
     cancelTabAnim();tabOpenNow=to;
     var d=document.getElementById("dots"),
         b=document.getElementById("basket");
@@ -109,11 +122,15 @@ function startTabAnim(to,fullDur){
       if(el){el.style.transform="";el.style.transition="";}
     });}
     else applyTabOpen(d,b,to);
+    tabQueued=queued;runTabQueued();
     return;
   }
   if(tabAnim&&tabAnim.to===to)return; /* already heading there */
   cancelTabAnim();
-  var dur=Math.max(90,fullDur*Math.abs(to-from));
+  /* the return keeps a floor under its duration so it reads
+     as the same slow loading on every page, even when a
+     short out leg left it less than the full travel */
+  var dur=Math.max(to>=1?520:90,fullDur*Math.abs(to-from));
   var anim={to:to,raf:0};
   tabAnim=anim;
   var t0=performance.now();
@@ -133,6 +150,7 @@ function startTabAnim(to,fullDur){
         if(el){el.style.transform="";el.style.transition="";}
       });}
       else applyTabOpen(d,b,to);
+      runTabQueued(); /* a return queued behind this out leg */
       return;
     }
     applyTabOpen(d,b,open);
@@ -142,14 +160,24 @@ function startTabAnim(to,fullDur){
 }
 /* Landing: the independent return may still be travelling
    after the page lands — that is the slower, smooth loading
-   asked for, so never cut it short here. Only start a return
-   if none is running and the tabs are short of home (an
-   abnormal shortfall, e.g. a spring-back). */
+   asked for, so never cut it short here. If the out leg is
+   still travelling (a fast flick landed before it finished,
+   or a spring-back), queue the return behind it instead of
+   leaving the tabs parked out on a menu page. Only start a
+   return outright if none is running and the tabs are short
+   of home. */
 function startTabTail(fromOpen){
-  if(tabAnim)return;
-  if(!tabsShownOn(state.page)){tabOpenNow=0;return;}
-  if(fromOpen>=0.999){tabOpenNow=1;return;}
-  tabOpenNow=fromOpen;
+  if(!tabsShownOn(state.page)){
+    tabQueued=null;
+    if(!tabAnim)tabOpenNow=0;
+    return;
+  }
+  if(tabAnim){
+    if(tabAnim.to===0)tabQueued=1;
+    return;
+  }
+  if(tabOpenNow!==null&&tabOpenNow>=0.999){tabOpenNow=1;return;}
+  if(tabOpenNow===null)tabOpenNow=fromOpen;
   startTabAnim(1,700);
 }
 /* the order drawer's heading + note (built here because
@@ -281,11 +309,20 @@ function render(preserve){
     });
   }
   bind();
-  /* tabs rebuilt mid-settle keep the position the settle had
-     reached; startTabTail then eases them the rest of the way */
-  if(tabsShownOn(state.page)&&tabOpenNow!==null&&tabOpenNow<0.999)
+  /* tabs rebuilt mid-return keep the position the return had
+     reached; the animator finds them by id and carries on.
+     If a menu page is ever rebuilt at rest with the tabs
+     short of home and nothing bringing them back (or only
+     an out leg still travelling), queue/start the return
+     here too — no page may sit with its icons parked out. */
+  if(tabsShownOn(state.page)&&tabOpenNow!==null&&tabOpenNow<0.999){
     applyTabOpen(document.getElementById("dots"),
       document.getElementById("basket"),tabOpenNow);
+    if(!flipping&&!(drag&&drag.active)){
+      if(tabAnim&&tabAnim.to===0)tabQueued=1;
+      else if(!tabAnim)startTabAnim(1,700);
+    }
+  }
   book.querySelectorAll(".page[data-page] .inner").forEach(function(el){
     var pg=el.parentElement.getAttribute("data-page");
     if(keepScrolls[pg])el.scrollTop=keepScrolls[pg];
@@ -801,9 +838,13 @@ function solveS(f,target){
      the turn heads out, second half is the return phase;
    - crossing into the menu: return from the start;
    - crossing out of it, or between tab-less pages: out.
-   Reversing a drag across the halfway point retargets the
-   animator from the tabs' current spot, so a spring-back or
-   mid-flight grab never jumps or sticks. */
+   Reversing a drag across the halfway point clears any
+   queued return and heads back out, so a spring-back or
+   mid-flight grab never jumps or sticks. This runs every
+   frame, not only on a phase change, so a landing re-render
+   or a lost edge can never leave a later page without the
+   motion: startTabAnim no-ops while already heading the
+   right way. */
 function slideTabs(f,p){
   var t=f.dir>0?p:1-p; /* travel progress, 0 start -> 1 landed */
   var want;
@@ -812,9 +853,15 @@ function slideTabs(f,p){
   else want=0;
   if(tabOpenNow===null)tabOpenNow=f.tabOpen;
   f.tabOpen=tabOpenNow;
-  if(f.tabWant!==want){
-    f.tabWant=want;
-    startTabAnim(want,want?700:380);
+  f.tabWant=want;
+  if(want===0){
+    tabQueued=null;
+    startTabAnim(0,190);
+  }else if(tabAnim&&tabAnim.to===0&&tabOpenNow>0.03){
+    tabQueued=1; /* finish going out first, then return */
+  }else{
+    tabQueued=null;
+    startTabAnim(1,700);
   }
 }
 /* One phone-flip frame: transforms on the leaf, its shade,
