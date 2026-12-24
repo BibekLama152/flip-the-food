@@ -82,18 +82,25 @@ function tabInitialOpen(fromPage,dots,basket){
   if(m)return Math.max(0,Math.min(1,1-Math.abs(parseFloat(m[1]))/135));
   return tabsShownOn(fromPage)?1:0;
 }
-/* Landing cleanup only: slideTabs now brings the tabs all
-   the way home with the sheet in one continuous motion, so
-   there is no slow settle tail after landing (that tail —
-   landing at 0.80, then creeping the last stretch over
-   ~560ms with zero starting slope — read on the phone as
-   the icons getting stuck halfway and coming back slowly).
-   This just clears the inline transform at rest. */
+/* Landing tail for the deliberately slower return: slideTabs
+   runs the icons in at two-thirds of the sheet's return speed
+   (half again as long), so a normal landing leaves them about
+   two-thirds home. This finishes the last third in one short
+   smooth motion — about 140ms for that normal case — instead
+   of the old tail that landed at 0.80 and crept for ~560ms,
+   which read as the icons sticking halfway. */
 function startTabTail(fromOpen){
   if(tabTailRaf)cancelAnimationFrame(tabTailRaf);
   tabTailRaf=0;
   if(reduced||!tabsShownOn(state.page)){
-    tabOpenNow=tabsShownOn(state.page)?1:0;return;
+    tabOpenNow=tabsShownOn(state.page)?1:0;
+    if(reduced&&tabsShownOn(state.page)){
+      [document.getElementById("dots"),
+       document.getElementById("basket")].forEach(function(el){
+        if(el){el.style.transform="";el.style.transition="";}
+      });
+    }
+    return;
   }
   var dots=document.getElementById("dots"),
       basket=document.getElementById("basket");
@@ -104,7 +111,8 @@ function startTabTail(fromOpen){
     });
     return;
   }
-  var t0=performance.now(),dur=560;
+  var t0=performance.now(),
+      dur=Math.max(120,Math.min(220,420*(1-fromOpen)));
   function step(now){
     if(flipping||(drag&&drag.active)){tabTailRaf=0;return;}
     var d=document.getElementById("dots"),
@@ -791,12 +799,12 @@ function solveS(f,target){
      Story) runs it in reverse: out the sides and gone,
      staying gone through Our Story and Visit Us.
    - between tab-less pages the target stays 0.
-   Both directions follow the target exactly, in one
-   continuous motion with the sheet: out as it turns, back
-   in as it lands, fully home the moment the page lands —
-   no lagged curve, no landing short, no slow tail after
-   (that read as the icons sticking halfway). Reversing
-   retraces the same curve, so a spring-back never jumps.
+   The outward leg follows the target exactly. The return leg
+   is scaled to two-thirds speed — half again as long — in
+   one continuous motion: about two-thirds home when the page
+   lands, then startTabTail's short finish. No halfway pause
+   and no long creep. Reversing retraces the same curve, so a
+   spring-back never jumps.
    tabOffset is a mid-flight grab: a flip started while the
    tabs were still travelling carries their shortfall at
    the start and fades it out over the travel, so they
@@ -806,7 +814,7 @@ function slideTabs(f,p){
   var target,slidingIn;
   if(f.tabMode==="both"){
     target=Math.pow(Math.cos(Math.PI*p),2);
-    slidingIn=f.dir>0?p>=0.5:p<=0.5;
+    slidingIn=t>=0.5;
   }else if(f.tabMode==="in"){
     target=ss01(t);slidingIn=true;
   }else if(f.tabMode==="out"){
@@ -814,7 +822,7 @@ function slideTabs(f,p){
   }else{
     target=0;slidingIn=false;
   }
-  var open=target;
+  var open=slidingIn?target*(2/3):target;
   if(f.tabOffset)open+=f.tabOffset*(1-t);
   open=Math.max(0,Math.min(1,open));
   f.tabOpen=open;tabOpenNow=open;
