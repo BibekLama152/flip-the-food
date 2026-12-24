@@ -713,3 +713,20 @@ h2 .np{font-size:19px;color:var(--ink-soft);font-weight:400;white-space:nowrap}
 .clear-order:hover{background:rgba(201,126,16,.15);color:var(--ink)}
 .clear-order:active{transform:translateY(1px)}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* UI details: Ariakit-style details: no dead tap gaps, nested popup corners, bigger tabs */
+.toc-row{min-height:48px;padding:12px 8px;margin:0;border-radius:10px}
+.toc-row:hover,.toc-row:active{background:rgba(176,35,13,.07)}
+.drawer .toc-row{min-height:48px}
+.note-row{min-height:44px}
+.order-drawer .qty button{width:40px;height:40px}
+.order-drawer .remove{width:40px;height:40px;flex-basis:40px}
+.qty{gap:4px}
+.popcard{border-radius:22px}
+.diagram-img{border-radius:14px}
+.food-label{border-radius:12px}
+.pop-x{width:44px;height:44px}
+.tab-clip{width:60px;height:84px}
+.tab{width:46px;height:64px}
+.tab.dots{border-radius:0 14px 14px 0}
+.tab.basket{border-radius:14px 0 0 14px}
