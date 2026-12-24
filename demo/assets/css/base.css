@@ -1,0 +1,71 @@
+/* ============================================================
+   Flip the Food — base.css  (drawer 1 of 3 stylesheets)
+
+   The shared foundation every screen size uses: the colour
+   theme, a small reset, and the dark wooden table the book
+   rests on. Loaded FIRST; desktop.css and mobile.css build
+   on these variables, so change a colour here and it changes
+   everywhere.
+
+   Load order is the cascade: base -> desktop -> mobile.
+   Later files win ties, which is exactly how the phone
+   layout overrides the computer layout.
+   ============================================================ */
+
+:root{
+  /* Theme, sampled from the menu photos themselves: cream pleated
+     wrapper, tomato-sesame achar, coriander garnish, turmeric and
+     sesame seed, pale woven bamboo steamer, the near-black wooden
+     table and plates the food is shot on, and ice-blue for the
+     cold drinks. Every surface below draws from this one set. */
+  --paper:#f7ead0; --paper2:#fffaf0; --ink:#2a1a0e; --ink-soft:#5d4226;
+  --chilli:#b0230d; --chilli-dark:#771505; --achar:#d93a16;
+  --turmeric:#c97e10; --leaf:#1c5c31; --garnish:#3d9b4f;
+  --line:#b98d4f; --backdrop:#14100c; --gold:#e0aa3e; --wood:#20130a;
+  --bamboo:#c9a061; --bamboo-dark:#8a642f; --ice:#17617a; --ice-bright:#7fb6c9;
+  /* bamboo steamer weave, used as a band wherever the book needs
+     a binding: cover, drawers, order note, page edges (not the
+     detail popup — its card top stays clean paper) */
+  --weave:repeating-linear-gradient(45deg,rgba(138,100,47,.55) 0 6px,rgba(224,190,130,.55) 6px 12px),
+    repeating-linear-gradient(-45deg,rgba(138,100,47,.55) 0 6px,rgba(201,160,97,.55) 6px 12px);
+  /* warm paper grain + soft vignette, layered over every page so
+     the book reads as printed stock, not flat cream */
+  --paper-tex:radial-gradient(120% 90% at 50% 0%,rgba(255,252,240,.55),transparent 55%),
+    radial-gradient(130% 100% at 50% 115%,rgba(160,110,45,.15),transparent 55%),
+    radial-gradient(circle at 18% 30%,rgba(201,126,16,.09) 0 1.2px,transparent 2px),
+    repeating-linear-gradient(0deg,rgba(138,100,47,.02) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(138,100,47,.016) 0 1px,transparent 1px 4px);
+
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{
+  margin:0;font-family:Karla,system-ui,sans-serif;color:var(--ink);
+  /* the near-black wooden table from the photos */
+  /* plain dark wood: plank seams and grain only, no coloured
+     glow behind the book — the food carries the colour */
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.5) 0 2px,rgba(255,235,200,.03) 2px 3px,transparent 3px 190px),
+    repeating-linear-gradient(0deg,rgba(255,235,200,.016) 0 1px,transparent 1px 5px),
+    var(--backdrop);
+  display:flex;align-items:center;justify-content:center;
+  padding:14px 10px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  overflow:hidden;
+}
+@media (prefers-color-scheme:dark){ :root{--backdrop:#0d0a07} }
+::selection{background:var(--chilli);color:var(--paper2)}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--turmeric);outline-offset:2px}
+
+/* ---------- reduced motion ----------
+   Visitors who ask their device for less motion get still
+   steam, instant drawers and a popup that simply appears.
+   !important so this wins no matter which drawer set the
+   animation. (The page-turn itself checks the same setting
+   in menu-data.js: `reduced`.) */
+@media (prefers-reduced-motion:reduce){
+  .steam span,.badge.badge-pop,.popcard,.diagram-img.swap-zoom{animation:none!important}
+  .toast,.duo img{transition:none!important}
+  .drawer,.order-drawer,.scrim,.tab{transition:none!important}
+  .pop.enter .diag-label,.pop.enter .leader,.pop.enter .food-label,.pop.enter .badges{animation:none!important}
+}
